@@ -24,3 +24,20 @@ def test_inventory(grammar):
     assert all(len(grammar.generate(w, *s)) == 1 for w in grammar.nouns for s in SLOTS)
     with pytest.raises(ValueError):
         grammar.generate("mal", "BAD", "PL", "DEF")
+
+
+def test_two_readings(grammar):
+    assert grammar.analyze(" LIBRAT ") == ["libër+N+ACC+PL+DEF", "libër+N+NOM+PL+DEF"]
+    assert len(grammar.analyze("vajzave")) == 5
+    assert grammar.analyze("c\u0327anta") == grammar.analyze("çanta")
+    assert grammar.analyze("abcdef") == []
+    for word in ("", "dy fjalë", "a"*65, "?!"):
+        with pytest.raises(ValueError):
+            grammar.analyze(word)
+
+
+def test_all_paths_reversible(grammar):
+    for lemma in grammar.nouns:
+        for slot in SLOTS:
+            form, = grammar.generate(lemma, *slot)
+            assert "+".join((lemma, "N", *slot)) in grammar.analyze(form)

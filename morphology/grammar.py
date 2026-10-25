@@ -1,5 +1,6 @@
 """Compile noun stems and shared case endings as a PyFoma right-linear grammar."""
 from collections import defaultdict
+from unicodedata import normalize
 from pyfoma import FST
 
 from .lexicon import SLOTS, read_lexicon
@@ -46,12 +47,15 @@ def realize(noun, case, number, definiteness):
 def compile_grammar(nouns):
     # Factor out the common surface prefix. Nouns with identical sets of
     # residual endings share a continuation state, including zero endings.
-    from os.path import commonprefix
     grammar = defaultdict(list)
     endings = {}
     for noun in nouns.values():
         forms = [realize(noun, *slot) for slot in SLOTS]
-        stem = commonprefix(forms)
+        stem = ""
+        for column in zip(*forms):
+            if len(set(column)) != 1:
+                break
+            stem += column[0]
         key = tuple(form[len(stem):] for form in forms)
         if key not in endings:
             name = f"C{len(endings)}"
@@ -68,7 +72,18 @@ class Grammar:
         self.fst = compile_grammar(self.nouns)
 
     def generate(self, lemma, case, number, definiteness):
+        lemma = clean(lemma)
         slot = (case, number, definiteness)
         if slot not in SLOTS:
             raise ValueError("Unsupported noun features")
         return sorted(set(self.fst.generate("+".join((lemma, "N", *slot)))))
+
+    def analyze(self, word):
+        return sorted(set(self.fst.analyze(clean(word))))
+
+
+def clean(text):
+    word = normalize("NFC", text.strip().lower())
+    if not word.isalpha() or len(word) > 64:
+        raise ValueError("Expected a single word of up to 64 letters")
+    return word
