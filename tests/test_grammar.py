@@ -41,3 +41,13 @@ def test_all_paths_reversible(grammar):
         for slot in SLOTS:
             form, = grammar.generate(lemma, *slot)
             assert "+".join((lemma, "N", *slot)) in grammar.analyze(form)
+
+
+def test_stem_changes(grammar):
+    baseline = Grammar(enhanced=False)
+    for word, expected in [("libër", "libri"), ("motër", "motra"),
+                           ("djalë", "djali"), ("numër", "numri")]:
+        assert grammar.generate(word, "NOM", "SG", "DEF") == [expected]
+        assert baseline.generate(word, "NOM", "SG", "DEF") != [expected]
+    assert grammar.generate("djalë", "NOM", "PL", "DEF") == ["djemtë"]
+    assert grammar.generate("njeri", "ABL", "PL", "NDEF") == ["njerëzish"]
