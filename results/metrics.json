@@ -1,0 +1,52 @@
+{
+  "lexicon": 108,
+  "unseen_lemmas": 32,
+  "baseline": {
+    "forms": 858,
+    "answered": 802,
+    "hits": 798,
+    "exact": 789,
+    "matched": 1982,
+    "expected": 2140,
+    "proposed": 1997,
+    "generated": 2140,
+    "correct": 1982
+  },
+  "enhanced": {
+    "forms": 858,
+    "answered": 839,
+    "hits": 835,
+    "exact": 831,
+    "matched": 2079,
+    "expected": 2140,
+    "proposed": 2094,
+    "generated": 2140,
+    "correct": 2079
+  },
+  "unseen": {
+    "forms": 255,
+    "answered": 229,
+    "hits": 201,
+    "exact": 89,
+    "matched": 515,
+    "expected": 640,
+    "proposed": 1285,
+    "generated": 0,
+    "correct": 0
+  },
+  "benchmark": {
+    "median_us": 152.82,
+    "runs_us": [
+      152.85,
+      152.61,
+      152.63,
+      152.38,
+      153.16,
+      152.82,
+      153.34
+    ],
+    "machine": "arm64",
+    "system": "Darwin",
+    "python": "3.15.2"
+  }
+}

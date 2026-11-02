@@ -51,3 +51,14 @@ def test_stem_changes(grammar):
         assert baseline.generate(word, "NOM", "SG", "DEF") != [expected]
     assert grammar.generate("djalë", "NOM", "PL", "DEF") == ["djemtë"]
     assert grammar.generate("njeri", "ABL", "PL", "NDEF") == ["njerëzish"]
+
+
+@pytest.mark.parametrize("word,slot,expected", [
+    ("njeri", "NOM PL DEF", "njerëzit"),
+    ("kalë", "ACC PL DEF", "kuajt"),
+    ("punëtor", "GEN PL DEF", "punëtorëve"),
+    ("hyrje", "NOM SG DEF", "hyrja"),
+    ("lëvizje", "NOM SG DEF", "lëvizja"),
+])
+def test_reviewed_forms(grammar, word, slot, expected):
+    assert grammar.generate(word, *slot.split()) == [expected]

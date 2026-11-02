@@ -16,3 +16,9 @@ Reproduce from the repository root using Python and curl.
 curl -fL https://raw.githubusercontent.com/unimorph/sqi/63fed8fdd510d14a75d2d2dacb1c5ab1475617e7/sqi -o /tmp/sqi
 python3 scripts/extract.py /tmp/sqi
 ```
+
+The known sample covers 107 of 108 entries. The additional entry `mik` has no reference row.
+The initial comparison revealed errors in plural obliques, articles and -je endings. The
+second run also used corrected dictionary plurals for copë and planet. The revised
+known scores describe development data. See results/first-pass.json for the original run.
+The guesser uses shared endings but never receives the 32 reserved nouns as dictionary entries.

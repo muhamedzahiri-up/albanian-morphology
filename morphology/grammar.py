@@ -16,7 +16,7 @@ def singular(noun, enhanced):
         base = word[:-1]
         return word, base+"a", base+"ën", base+"e", base+"ës"
     if noun.kind == "e":
-        return word, word[:-1]+"ja", word+"n", word+"je", word+"s"
+        return word, word[:-1]+("a" if word.endswith("je") else "ja"), word+"n", word+"je", word+"s"
     if noun.kind == "ia":
         return word, word+"a", word+"në", word+"e", word+"së"
     if enhanced and noun.kind == "r":
@@ -29,7 +29,11 @@ def singular(noun, enhanced):
 def plural_parts(noun, enhanced):
     base = noun.plural
     article = "t" if base.endswith(("a", "e", "ë")) else "të"
-    oblique = base.removesuffix("ë") + "ve"
+    if base.endswith("j"):
+        article = "t"
+    elif noun.lemma in {"mbret", "njeri"}:
+        article = "it"
+    oblique = base + "ve"
     ablative = base + "sh"
     # After a consonant, some plural stems need a linking vowel.
     if enhanced and noun.lemma == "njeri":
