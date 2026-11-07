@@ -6,6 +6,6 @@ let package = Package(
     platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(name: "Trajta"),
-        .testTarget(name: "TrajtaTests", dependencies: ["Trajta"])
+        .testTarget(name: "TrajtaTests", dependencies: ["Trajta"], path: "tests/TrajtaTests")
     ]
 )

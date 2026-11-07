@@ -18,3 +18,14 @@ import Foundation
         try await Engine().run(["analyze", "?!"])
     }
 }
+
+@Test func roundTrip() async throws {
+    let engine = Engine()
+    let forms = try await engine.run(["generate", "libër"]).forms
+    #expect(forms?.count == 20)
+    #expect(forms?.filter { $0.word == "librat" }.count == 2)
+    #expect(term("NOM", true) == "Emërore")
+    #expect(term("NOM", false) == "Nominative")
+    let result = try await engine.run(["analyze", "raketat"])
+    #expect(result.source == "guess")
+}
