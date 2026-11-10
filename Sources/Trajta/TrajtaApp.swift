@@ -13,13 +13,14 @@ struct TrajtaApp: App {
 }
 
 enum Pane: String, CaseIterable, Identifiable {
-    case analyze = "text.magnifyingglass", generate = "wand.and.stars", lexicon = "books.vertical"
+    case analyze = "text.magnifyingglass", generate = "wand.and.stars", lexicon = "books.vertical", evaluate = "chart.bar.xaxis"
     var id: Self { self }
     func title(_ sq: Bool) -> String {
         switch self {
         case .analyze: sq ? "Analizuesi" : "Analyzer"
         case .generate: sq ? "Gjeneruesi" : "Generator"
         case .lexicon: sq ? "Leksikoni" : "Lexicon"
+        case .evaluate: sq ? "Vlerësimi" : "Evaluation"
         }
     }
 }
@@ -75,6 +76,8 @@ struct Workspace: View {
                             input = word
                             pane = .analyze
                         }
+                    case .evaluate:
+                        if let report = data.metrics { Evaluation(sq: sq, report: report) }
                     case .lexicon:
                         Lexicon(sq: sq, nouns: nouns) { word in
                             lemma = word
