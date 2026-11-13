@@ -223,9 +223,6 @@ baseline	generate	zemër+N+ABL+SG+DEF	zemrës	zemërës
 baseline	generate	zemër+N+DAT+SG+DEF	zemrës	zemërës
 baseline	generate	zemër+N+GEN+SG+DEF	zemrës	zemërës
 baseline	analyze	zemrës	zemër+N+ABL+SG+DEF|zemër+N+DAT+SG+DEF|zemër+N+GEN+SG+DEF	∅
-baseline	generate	zog+N+ACC+PL+DEF	zogjtë	zogjt
-baseline	generate	zog+N+NOM+PL+DEF	zogjtë	zogjt
-baseline	analyze	zogjtë	zog+N+ACC+PL+DEF|zog+N+NOM+PL+DEF	∅
 enhanced	generate	fjalë+N+ACC+PL+NDEF	fjala	fjalë
 enhanced	generate	fjalë+N+NOM+PL+NDEF	fjala	fjalë
 enhanced	analyze	fjala	fjalë+N+ACC+PL+NDEF|fjalë+N+NOM+PL+NDEF|fjalë+N+NOM+SG+DEF	fjalë+N+NOM+SG+DEF
@@ -311,9 +308,6 @@ enhanced	generate	mendje+N+DAT+PL+NDEF	mendjve	mendjeve
 enhanced	generate	mendje+N+GEN+PL+DEF	mendjve	mendjeve
 enhanced	generate	mendje+N+GEN+PL+NDEF	mendjve	mendjeve
 enhanced	analyze	mendjve	mendje+N+ABL+PL+DEF|mendje+N+DAT+PL+DEF|mendje+N+DAT+PL+NDEF|mendje+N+GEN+PL+DEF|mendje+N+GEN+PL+NDEF	∅
-enhanced	generate	zog+N+ACC+PL+DEF	zogjtë	zogjt
-enhanced	generate	zog+N+NOM+PL+DEF	zogjtë	zogjt
-enhanced	analyze	zogjtë	zog+N+ACC+PL+DEF|zog+N+NOM+PL+DEF	∅
 unseen	analyze	bakter	bakter+N+ACC+SG+NDEF|bakter+N+NOM+SG+NDEF	∅
 unseen	analyze	baktere	bakter+N+ACC+PL+NDEF|bakter+N+NOM+PL+NDEF	bakter+N+ACC+PL+NDEF|bakter+N+NOM+PL+NDEF|baktere+N+ACC+PL+NDEF|baktere+N+ACC+SG+NDEF|baktere+N+NOM+PL+NDEF|baktere+N+NOM+SG+NDEF|bakterë+N+ABL+SG+NDEF|bakterë+N+DAT+SG+NDEF|bakterë+N+GEN+SG+NDEF
 unseen	analyze	bakteresh	bakter+N+ABL+PL+NDEF	bakter+N+ABL+PL+NDEF|baktere+N+ABL+PL+NDEF

@@ -29,7 +29,7 @@ def singular(noun, enhanced):
 def plural_parts(noun, enhanced):
     base = noun.plural
     article = "t" if base.endswith(("a", "e", "ë")) else "të"
-    if base.endswith("j"):
+    if base.endswith("j") and not base.endswith("gj"):
         article = "t"
     elif noun.lemma in {"mbret", "njeri"}:
         article = "it"

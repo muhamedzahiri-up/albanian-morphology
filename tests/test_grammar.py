@@ -62,3 +62,7 @@ def test_stem_changes(grammar):
 ])
 def test_reviewed_forms(grammar, word, slot, expected):
     assert grammar.generate(word, *slot.split()) == [expected]
+
+
+def test_final_digraph(grammar):
+    assert grammar.generate("zog", "NOM", "PL", "DEF") == ["zogjtë"]

@@ -34,8 +34,8 @@ import Foundation
     let reply = try await Engine().run(["summary"])
     let report = try #require(reply.metrics)
     #expect(reply.nouns?.count == report.lexicon)
-    #expect(report.enhanced.accuracy == 831.0 / 858)
+    #expect(report.enhanced.accuracy == 832.0 / 858)
     #expect(report.unseen.exact == 89)
-    #expect(report.enhanced.correct == 2079)
+    #expect(report.enhanced.correct == 2081)
     #expect(report.benchmark.medianUs > 0)
 }
