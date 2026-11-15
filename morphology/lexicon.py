@@ -16,10 +16,13 @@ class Noun:
     kind: str
     plural: str
     stem: str
+    article: str = ""
+    nom_stem: str = ""
 
 
-def read_lexicon():
-    with (ROOT / "data/lexicon.csv").open(encoding="utf-8") as file:
+def read_lexicon(*, core_only=False):
+    name = "core.csv" if core_only else "lexicon.csv"
+    with (ROOT / "data" / name).open(encoding="utf-8") as file:
         rows = [Noun(*row) for row in list(csv.reader(file))[1:]]
     nouns = {n.lemma: n for n in rows}
     if len(nouns) != len(rows):

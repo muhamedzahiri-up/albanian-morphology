@@ -8,7 +8,7 @@ from time import perf_counter_ns
 
 from .grammar import Grammar
 from .guess import lookup
-from .lexicon import ROOT
+from .lexicon import ROOT, read_lexicon
 
 OUT = ROOT / "results"
 
@@ -64,14 +64,16 @@ def benchmark(engine, forms):
 
 def main():
     known, unseen = reference()
-    engine = Grammar()
+    engine = Grammar(core_only=True)
     OUT.mkdir(exist_ok=True)
-    results = {"lexicon": len(engine.nouns), "unseen_lemmas": len(set(
+    results = {"lexicon": len(read_lexicon()), "core_lemmas": len(engine.nouns),
+               "reference_lemmas": len({tag.split("+")[0] for tags in known.values() for tag in tags}),
+               "unseen_lemmas": len(set(
         tag.split("+")[0] for readings in unseen.values() for tag in readings))}
     with (OUT / "differences.tsv").open("w", encoding="utf-8", newline="") as f:
         log = csv.writer(f, delimiter="\t", lineterminator="\n")
         log.writerow(["group", "direction", "input", "expected", "returned"])
-        for label, model, refs in [("baseline", Grammar(False), known),
+        for label, model, refs in [("baseline", Grammar(False, core_only=True), known),
                                    ("enhanced", engine, known), ("unseen", engine, unseen)]:
             results[label] = measure(model, refs, label, log)
     results["benchmark"] = benchmark(engine, sorted(known))

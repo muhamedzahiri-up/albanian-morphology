@@ -4,7 +4,8 @@ cd "$(dirname "$0")/.."
 swift build -c release
 app=Trajta.app/Contents
 mkdir -p "$app/MacOS"
-cp .build/release/Trajta "$app/MacOS/Trajta"
+cp .build/release/Trajta "$app/MacOS/Trajta.new"
+mv -f "$app/MacOS/Trajta.new" "$app/MacOS/Trajta"
 cat > "$app/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>

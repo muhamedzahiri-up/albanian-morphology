@@ -2,6 +2,7 @@
 import json
 import sys
 from dataclasses import asdict
+from . import adjectives, compounds, verbs
 from .grammar import Grammar, clean
 from .guess import lookup
 from .lexicon import ROOT, SLOTS
@@ -11,15 +12,71 @@ def query(args):
     action, *rest = args
     if action == "summary":
         from .lexicon import read_lexicon
-        return {"nouns": [asdict(n) for n in read_lexicon().values()],
-                "metrics": json.loads((ROOT / "results/metrics.json").read_text())}
+        metrics = json.loads((ROOT / "results/metrics.json").read_text())
+        metrics["expansion"] = json.loads((ROOT / "results/expansion.json").read_text())
+        metrics["adjectives"] = json.loads((ROOT / "results/adjectives.json").read_text())
+        metrics["verbs"] = json.loads((ROOT / "results/verbs.json").read_text())
+        entries = adjectives.read_adjectives().values()
+        return {"verbs": [{"lemma": v.lemma, "forms": v.forms()} for v in verbs.read_verbs().values()],
+                "adjectives": [{"lemma": a.lemma, "article": a.article, "bodies": a.forms()}
+                               for a in entries],
+                "nouns": [asdict(n) for n in read_lexicon().values()],
+                "metrics": metrics}
+    if action in {"compose", "decompose"}:
+        if action == "compose":
+            if len(rest) == 1:
+                rest = rest[0].split("+")
+            if len(rest) != 2:
+                raise ValueError("Expected a pair of components")
+            matches = compounds.compose(*rest)
+        else:
+            if len(rest) != 1:
+                raise ValueError("Expected one compound")
+            matches = compounds.decompose(rest[0])
+        status = "unsupported"
+        if matches:
+            status = "proposed" if matches[0].evidence == "rule" else "attested"
+        return {"source": status, "compounds": [asdict(m) for m in matches],
+                "compound_count": len(compounds.inventory()[1])}
     if len(rest) != 1:
-        raise ValueError("Expected one noun")
-    word = clean(rest[0])
-    grammar = Grammar()
+        raise ValueError("Expected one word or linked adjective")
+    text = rest[0]
     if action == "analyze":
-        return asdict(lookup(grammar, word))
+        linker, word = adjectives.split_input(text)
+        readings = adjectives.AdjectiveGrammar().analyze(text)
+        known_compounds = []
+        if not linker:
+            known_compounds = compounds.decompose(word, known_only=True)
+            readings.extend(verbs.VerbGrammar().analyze(word))
+            nouns = lookup(Grammar(), word)
+            if nouns.source == "dictionary":
+                readings.extend(nouns.readings)
+            elif not readings and not known_compounds:
+                return asdict(nouns)
+        reply = {"source": "dictionary" if readings or known_compounds else "none",
+                 "readings": sorted(readings)}
+        if known_compounds:
+            reply["compounds"] = [asdict(m) for m in known_compounds]
+        return reply
+    if action == "generate-verb":
+        word = clean(text)
+        model = verbs.VerbGrammar()
+        if word not in model.entries:
+            return {"source": "none", "forms": []}
+        return {"source": "dictionary", "forms": [
+            {"features": list(slot), "word": form}
+            for slot in verbs.SLOTS for form in model.generate(word, *slot)]}
+    if action == "generate-adjective":
+        model = adjectives.AdjectiveGrammar()
+        linker, word = adjectives.split_input(text)
+        if word not in model.entries or (linker and (linker != "i" or model.entries[word].article != "ART")):
+            return {"source": "none", "forms": []}
+        return {"source": "dictionary", "forms": [
+            {"features": list(slot), "word": form}
+            for slot in adjectives.SLOTS for form in model.generate(word, *slot)]}
     if action == "generate":
+        word = clean(text)
+        grammar = Grammar()
         if word not in grammar.nouns:
             return {"source": "none", "forms": []}
         return {"source": "dictionary", "forms": [

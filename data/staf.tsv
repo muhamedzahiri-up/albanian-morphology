@@ -1,0 +1,179 @@
+split	sentence	token	lemma	word	gender	number
+train	STAF__131	2	fëmijësh	fëmijësh	F	PL
+train	STAF__197	9	dridhurë	dridhura	F	PL
+train	STAF__41	12	frikshme	frikshmen	M	SG
+train	STAF__116	5	qetë	qetë	M	SG
+train	STAF__116	15	gjatë	gjatë	F	PL
+train	STAF__130	11	bardhë	bardhë	M	SG
+train	STAF__74	10	kundërt	kundërta	F	PL
+train	STAF__74	15	errët	errët	M	SG
+train	STAF__74	22	fundit	fundit	F	SG
+train	STAF__56	3	fundit	fundit	F	SG
+train	STAF__56	11	vërtëte	vërtetë	F	SG
+train	STAF__196	50	huaj	huaj	M	PL
+train	STAF__62	5	bukur	bukur	F	SG
+train	STAF__62	9	bukur	bukur	F	SG
+train	STAF__62	12	re	re	F	SG
+train	STAF__62	19	re	re	F	SG
+train	STAF__62	28	bardhë	bardhë	F	SG
+train	STAF__62	32	zeshkëtë	zeshkëta	F	PL
+train	STAF__62	38	ulët	ulët	M	SG
+train	STAF__44	15	normalë	normalë	M	PL
+train	STAF__44	23	shoqëror	shoqërore	F	SG
+train	STAF__186	15	djathtë	djathtë	F	SG
+train	STAF__42	7	real	reale	F	SG
+train	STAF__42	14	jashtëzakonshëm	jashtëzakonshme	F	SG
+train	STAF__181	3	papërsëritshëm	papërsëritshme	F	SG
+train	STAF__47	18	arsyeshëm	arsyeshëm	M	SG
+train	STAF__47	27	qartë	qartë	F	SG
+train	STAF__47	36	pakundërshtumeshme	pakundërshtueshme	F	SG
+train	STAF__63	33	qetë	qetë	F	SG
+train	STAF__36	8	çmendur	çmendur	M	SG
+train	STAF__36	18	rrallë	rrallë		
+train	STAF__36	22	çmendur	çmendur	M	SG
+train	STAF__33	5	tmerrshëm	tmerrshme	F	SG
+train	STAF__171	11	djathtë	djathtë	F	SG
+train	STAF__43	14	moral	moral	M	SG
+train	STAF__43	25	okultë	okultë	F	SG
+train	STAF__26	5	mirë	mira		SG
+train	STAF__26	8	keq	keqja		SG
+train	STAF__26	11	relative	relative		
+train	STAF__110	3	hijerëj	hijerëndë		
+train	STAF__110	8	errët	errëta	F	PL
+train	STAF__110	14	lartë	larta	F	PL
+train	STAF__95	3	kureshtoj	kureshtar		
+train	STAF__95	14	shenjtë	shenjtë	M	SG
+train	STAF__148	32	parë	parë	M	PL
+train	STAF__148	42	fundit	fundit	M	SG
+train	STAF__148	50	zi	zezë	F	SG
+train	STAF__148	57	padukshëm	padukshme	F	SG
+train	STAF__80	11	zi	zi	M	SG
+train	STAF__80	14	automobilistik	automobilistike	F	SG
+train	STAF__83	13	përfundimtar	përfundimtare	F	SG
+train	STAF__83	27	para	para	F	PL
+train	STAF__136	7	bardhë	bardhë	F	SG
+train	STAF__114	17	dy	dytë	M	SG
+train	STAF__27	4	shqiptari	shqiptari		
+train	STAF__27	8	zuzari	zuzari		
+train	STAF__91	3	vështirë	vështirë		
+train	STAF__91	13	panjohurë	panjohura	F	PL
+train	STAF__19	11	errët	errët	F	SG
+train	STAF__58	29	përdhes	përdhes	M	SG
+train	STAF__58	35	sipër	sipër		
+train	STAF__58	49	thellë	thellë	F	SG
+train	STAF__58	51	përhershëm	përhershme	F	SG
+train	STAF__58	60	devotshëm	devotshme	F	PL
+train	STAF__126	6	dashtunë	dashtunës	F	SG
+train	STAF__158	3	veçantë	veçantë	F	SG
+train	STAF__158	10	zakonshëm	zakonshme	F	SG
+train	STAF__71	13	metalik	metalik	M	SG
+train	STAF__86	13	skuqoj	skuqur		
+train	STAF__172	3	mirë	mirë	F	SG
+train	STAF__17	13	parfumuar	parfumuar	F	SG
+train	STAF__17	31	mundshëm	mundshëm	M	SG
+train	STAF__17	37	kryesor	kryesore	F	PL
+train	STAF__51	7	mundshëm	mundshme	F	SG
+train	STAF__179	11	papritur	papritur	F	SG
+train	STAF__179	25	madh	madhe	F	SG
+train	STAF__179	35	madh	Madh	M	SG
+train	STAF__92	2	Vështirë	Vështirë	F	SG
+train	STAF__92	12	thatë	thatë	M	SG
+train	STAF__78	4	huaj	huaj	F	SG
+train	STAF__78	7	përzier	përzier	M	SG
+train	STAF__69	12	vullkanik	vullkanike	F	SG
+train	STAF__57	15	hapur	hapur	F	PL
+train	STAF__57	20	parë	parë	F	SG
+train	STAF__164	7	mirëfilltë	mirëfilltë	F	SG
+train	STAF__77	14	lehtë	lehtë	F	SG
+train	STAF__77	20	rrëmbyer	rrëmbyer	M	SG
+train	STAF__156	11	ri	ri	M	SG
+train	STAF__37	14	sigurt	sigurt	M	SG
+train	STAF__37	20	vërtetë	vërtetë	M	SG
+train	STAF__97	5	vetëm	vetmi	M	SG
+train	STAF__97	7	madhor	madhor	M	SG
+train	STAF__97	9	padeportuar	padeportuar	M	SG
+train	STAF__54	8	saktë	saktë		
+train	STAF__54	37	turp	turp		
+train	STAF__54	62	imperiale	imperiale		
+train	STAF__119	4	bukur	bukur	F	SG
+train	STAF__143	5	bardhë	bardhë	F	SG
+train	STAF__143	35	bardhë	bardhë	F	SG
+train	STAF__147	5	bardhë	bardhë	M	SG
+train	STAF__140	20	mbështjellë	mbështjellë	F	SG
+train	STAF__140	24	bardhë	bardhë	F	SG
+train	STAF__40	15	alternat	alternative	F	SG
+train	STAF__40	26	transmetuar	transmetuar	F	SG
+train	STAF__40	45	jashtëzakonshëm	jashtëzakonshme	F	SG
+train	STAF__180	17	sigurt	sigurt	F	SG
+train	STAF__117	3	bukur	bukur	M	SG
+train	STAF__117	13	ngurtë	ngurtë	M	SG
+train	STAF__117	16	palëvizshëm	palëvizshëm	M	SG
+train	STAF__73	23	fashuar	fashuar	F	SG
+train	STAF__11	4	praktik	praktike	F	SG
+train	STAF__11	24	çmuar	çmuar	M	SG
+train	STAF__61	14	gabuar	gabuar	M	SG
+train	STAF__61	15	tradicional	tradicional	M	SG
+train	STAF__139	3	mallkuar	mallkuar	M	SG
+train	STAF__139	15	ndryshëm	ndryshëm	M	SG
+train	STAF__139	20	shkretë	shkretë	M	SG
+train	STAF__139	39	njëjtë	njëjtën	F	SG
+train	STAF__139	48	sigurt	sigurt	M	SG
+train	STAF__18	8	hirtë	hirta	F	PL
+train	STAF__18	13	mug	mugët	F	PL
+train	STAF__18	25	thellë	thella	F	PL
+train	STAF__52	7	re	re	F	SG
+train	STAF__52	18	fshehurë	fshehura	F	PL
+train	STAF__49	8	kthjellë	kthjellët	M	SG
+train	STAF__182	10	sigurt	sigurt	M	SG
+train	STAF__81	16	porsaardhur	porsaardhur	M	SG
+train	STAF__81	24	monotoj	monoton	M	SG
+train	STAF__81	28	trishtuar	trishtuar	M	SG
+train	STAF__183	2	djallëzor	djallëzor	M	SG
+train	STAF__75	13	huaj	huaj	F	SG
+train	STAF__134	5	urt	urti	M	SG
+train	STAF__142	3	simbolik	simbolike	F	SG
+train	STAF__142	19	parë	para	F	PL
+train	STAF__122	5	lodh	lodhun	F	
+train	STAF__29	24	stërnjohur	stërnjohur	F	SG
+train	STAF__3	4	mirë	mirë	M	SG
+train	STAF__24	24	dinjitoz	dinjitoze	F	PL
+train	STAF__59	7	nevojshëm	nevojshme	F	SG
+train	STAF__59	12	parë	parë	F	SG
+train	STAF__111	11	parë	parë	M	SG
+train	STAF__195	14	djathtë	djathtë	F	SG
+train	STAF__195	34	majtë	majtë	F	SG
+train	STAF__34	9	humbur	humbur	M	SG
+train	STAF__34	23	gabuar	gabuar	F	SG
+train	STAF__125	6	dua	dashtun	F	SG
+train	STAF__30	3	keq	keq	M	SG
+train	STAF__151	11	ndryshëm	ndryshme	F	PL
+train	STAF__151	12	shtëpiak	shtëpiake	F	PL
+train	STAF__176	4	bukur	bukur	M	SG
+train	STAF__176	8	kuptimshëm	kuptimshëm	M	SG
+dev	STAF__150	15	talentuar	talentuar	F	
+dev	STAF__82	11	huaj	huaj	M	SG
+dev	STAF__82	25	fundit	fundit	F	PL
+dev	STAF__82	26	botëror	botërore	F	SG
+dev	STAF__112	4	njëjtë	njëjtat	F	PL
+dev	STAF__112	14	mërzitshme	mërzitshme	F	PL
+dev	STAF__112	38	papriturë	papritura	F	PL
+dev	STAF__112	42	beftë	befta	F	PL
+dev	STAF__155	8	bukur	bukur	F	SG
+dev	STAF__160	11	fundit	fundit	F	SG
+dev	STAF__160	18	qelqtë	qelqtë	F	SG
+dev	STAF__160	32	keq	keqe	F	SG
+dev	STAF__159	20	majtë	majtë	F	SG
+test	STAF__55	26	plotë	plotë	F	SG
+test	STAF__154	11	ri	ri	M	SG
+test	STAF__170	10	parë	parë	F	SG
+test	STAF__25	9	fund	fundit		
+test	STAF__25	13	dytë	dytë		
+test	STAF__177	10	bonum	bonum	M	SG
+test	STAF__177	17	ardhshëm	ardhshëm	M	SG
+test	STAF__101	18	thatë	thatë	F	SG
+test	STAF__101	29	papritur	papritur	M	SG
+test	STAF__76	3	këputur	këputur	M	SG
+test	STAF__149	15	bardhë	bardha	F	PL
+test	STAF__149	17	lidhur	lidhura	F	PL
+test	STAF__149	20	profesional	profesionale	F	SG
+test	STAF__100	10	lagësht	lagësht	F	SG

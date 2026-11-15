@@ -13,12 +13,14 @@ struct TrajtaApp: App {
 }
 
 enum Pane: String, CaseIterable, Identifiable {
-    case analyze = "text.magnifyingglass", generate = "wand.and.stars", lexicon = "books.vertical", evaluate = "chart.bar.xaxis"
+    case analyze = "text.magnifyingglass", generate = "wand.and.stars"
+    case formation = "plus.square.on.square", lexicon = "books.vertical", evaluate = "chart.bar.xaxis"
     var id: Self { self }
     func title(_ sq: Bool) -> String {
         switch self {
         case .analyze: sq ? "Analizuesi" : "Analyzer"
         case .generate: sq ? "Gjeneruesi" : "Generator"
+        case .formation: sq ? "Fjalëformimi" : "Word formation"
         case .lexicon: sq ? "Leksikoni" : "Lexicon"
         case .evaluate: sq ? "Vlerësimi" : "Evaluation"
         }
@@ -31,7 +33,11 @@ struct Workspace: View {
     @State private var data = Reply()
     @State private var failed = false
     @State private var lemma = "libër"
+    @State private var adjective = "bukur"
+    @State private var verb = "punoj"
+    @State private var category = Category.noun
     @State private var input = "librat"
+    @State private var expression = "faqe + zi"
     @State private var engine = Engine()
 
     var body: some View {
@@ -64,31 +70,55 @@ struct Workspace: View {
                     } actions: {
                         Button(sq ? "Riprovo" : "Retry") { Task { await load() } }
                     }
-                } else if let nouns = data.nouns {
+                } else if let nouns = data.nouns, let adjectives = data.adjectives, let verbs = data.verbs {
                     switch pane {
                     case .analyze:
-                        Analyzer(sq: sq, engine: engine, nouns: nouns, input: $input) { word in
-                            lemma = word
-                            pane = .generate
+                        Analyzer(sq: sq, engine: engine, nouns: nouns, input: $input, generate: generate) { text in
+                            expression = text
+                            pane = .formation
                         }
+                    case .formation:
+                        WordFormation(sq: sq, engine: engine, input: $expression, analyze: analyze)
                     case .generate:
-                        Generator(sq: sq, engine: engine, nouns: nouns, lemma: $lemma) { word in
-                            input = word
-                            pane = .analyze
+                        VStack(alignment: .leading, spacing: 0) {
+                            CategoryPicker(sq: sq, category: $category)
+                                .padding(.horizontal, 34).padding(.top, 24)
+                            switch category {
+                            case .verb:
+                                Conjugation(sq: sq, engine: engine, verbs: verbs, lemma: $verb, analyze: analyze)
+                            case .adjective:
+                                Agreement(sq: sq, engine: engine, adjectives: adjectives,
+                                          lemma: $adjective, analyze: analyze)
+                            case .noun:
+                                Generator(sq: sq, engine: engine, nouns: nouns, lemma: $lemma, analyze: analyze)
+                            }
                         }
                     case .evaluate:
                         if let report = data.metrics { Evaluation(sq: sq, report: report) }
                     case .lexicon:
-                        Lexicon(sq: sq, nouns: nouns) { word in
-                            lemma = word
-                            pane = .generate
-                        }
+                        Lexicon(sq: sq, nouns: nouns, adjectives: adjectives,
+                                verbs: verbs, category: $category, generate: generate)
                     }
                 } else { ProgressView() }
             }
             .navigationTitle(pane.title(sq))
             .task { await load() }
         }
+    }
+
+    private func analyze(_ word: String) {
+        input = word
+        pane = .analyze
+    }
+
+    private func generate(_ word: String, _ selected: Category) {
+        category = selected
+        switch selected {
+        case .noun: lemma = word
+        case .adjective: adjective = word
+        case .verb: verb = word
+        }
+        pane = .generate
     }
 
     private func load() async {
@@ -104,7 +134,12 @@ func term(_ code: String, _ sq: Bool) -> String {
                  "ABL": ("Rrjedhore", "Ablative"), "PL": ("Shumës", "Plural"),
                  "SG": ("Njëjës", "Singular"), "DEF": ("E shquar", "Definite"),
                  "NDEF": ("E pashquar", "Indefinite"), "M": ("Mashkullore", "Masculine"),
-                 "F": ("Femërore", "Feminine")]
+                 "F": ("Femërore", "Feminine"), "ART": ("Me nyjë", "Articulated"),
+                 "PLAIN": ("Pa nyjë", "Unarticulated"), "N": ("Emër", "Noun"),
+                 "ADJ": ("Mbiemër", "Adjective"), "V": ("Folje", "Verb"),
+                 "1": ("Veta I", "1st person"), "2": ("Veta II", "2nd person"),
+                 "3": ("Veta III", "3rd person"), "PRS": ("E tashme", "Present"),
+                 "IPFV": ("E pakryer", "Imperfect"), "PST": ("E kryer e thjeshtë", "Simple past")]
     guard let pair = terms[code] else { return code }
     return sq ? pair.0 : pair.1
 }

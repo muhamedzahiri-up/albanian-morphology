@@ -5,6 +5,30 @@ struct Noun: Decodable, Identifiable, Sendable {
     var id: String { lemma }
 }
 
+struct Adjective: Decodable, Identifiable, Sendable {
+    let lemma, article: String
+    let bodies: [String]
+    var id: String { lemma }
+    var citation: String { article == "ART" ? "i " + lemma : lemma }
+}
+
+struct Verb: Decodable, Identifiable, Sendable {
+    let lemma: String
+    let forms: [String]
+    var id: String { lemma }
+}
+
+struct Compound: Decodable, Identifiable, Sendable {
+    enum Evidence: String, Decodable, Sendable {
+        case uniparser, wordlist, rule
+    }
+
+    let word, left, right, category: String
+    let evidence: Evidence
+    var id: String { [left, right, category].joined(separator: "+") }
+    var expression: String { left + " + " + right }
+}
+
 struct Form: Decodable, Identifiable, Sendable {
     let features: [String]
     let word: String
@@ -18,13 +42,29 @@ struct Score: Decodable, Sendable {
 
 struct Metrics: Decodable, Sendable {
     struct Timing: Decodable, Sendable { let medianUs: Double }
+    struct Expansion: Decodable, Sendable {
+        let imported, tested, rows, correct, exactParadigms: Int
+    }
+    struct Agreement: Decodable, Sendable {
+        let lemmas, articulated, eligible, covered, correct, hits: Int
+    }
+    struct Conjugation: Decodable, Sendable {
+        let lemmas, tested, rows, correct, forms, exact, hits: Int
+    }
+    let verbs: Conjugation
+    let adjectives: Agreement
+    let expansion: Expansion
     let baseline, enhanced, unseen: Score
     let benchmark: Timing
-    let lexicon, unseenLemmas: Int
+    let lexicon, referenceLemmas, unseenLemmas: Int
 }
 
 struct Reply: Decodable, Sendable {
     var nouns: [Noun]?
+    var adjectives: [Adjective]?
+    var verbs: [Verb]?
+    var compounds: [Compound]?
+    var compoundCount: Int?
     var metrics: Metrics?
     var readings: [String]?
     var forms: [Form]?
@@ -66,6 +106,10 @@ actor Engine {
         guard task.terminationStatus == 0 else { throw EngineError.failed }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return try decoder.decode(Reply.self, from: data)
+        var reply = try decoder.decode(Reply.self, from: data)
+        reply.nouns?.sort { $0.lemma.localizedStandardCompare($1.lemma) == .orderedAscending }
+        reply.adjectives?.sort { $0.lemma.localizedStandardCompare($1.lemma) == .orderedAscending }
+        reply.verbs?.sort { $0.lemma.localizedStandardCompare($1.lemma) == .orderedAscending }
+        return reply
     }
 }

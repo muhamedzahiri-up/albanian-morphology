@@ -9,6 +9,7 @@ struct Generator: View {
     @State private var number = "SG"
     @State private var forms: [Form]?
     @State private var failed = false
+    @State private var choosing = false
 
     var body: some View {
         ScrollView {
@@ -16,9 +17,20 @@ struct Generator: View {
                 Heading(title: sq ? "Lakimi i emrit" : "Noun declension",
                         note: sq ? "Zgjidh një trajtë për ta analizuar." : "Choose any form to see its analyses.")
                 HStack {
-                    Picker(sq ? "Emri" : "Noun", selection: $lemma) {
-                        ForEach(nouns) { Text($0.lemma).tag($0.lemma) }
-                    }.frame(maxWidth: 270)
+                    Text(sq ? "Emri" : "Noun")
+                    Button { choosing = true } label: {
+                        HStack {
+                            Text(lemma).lineLimit(1)
+                            Spacer()
+                            Image(systemName: "magnifyingglass")
+                        }.frame(width: 214)
+                    }
+                    .popover(isPresented: $choosing) {
+                        NounSearch(sq: sq, nouns: nouns) { selection in
+                            lemma = selection
+                            choosing = false
+                        }
+                    }
                     Spacer()
                     Picker(sq ? "Numri" : "Number", selection: $number) {
                         Text(term("SG", sq)).tag("SG")
@@ -59,5 +71,39 @@ struct Generator: View {
                 if !Task.isCancelled { forms = reply.forms }
             } catch { if !Task.isCancelled { failed = true } }
         }
+    }
+}
+
+private struct NounSearch: View {
+    let sq: Bool
+    let nouns: [Noun]
+    let choose: (String) -> Void
+    @State private var query = ""
+    @FocusState private var searching: Bool
+
+    var body: some View {
+        let prefix = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let results = Array(nouns.lazy.filter { prefix.isEmpty ||
+            $0.lemma.range(of: prefix, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil
+        }.prefix(50))
+        VStack(alignment: .leading) {
+            TextField(sq ? "Shkruaj fillimin e emrit" : "Type the start of a noun", text: $query)
+                .focused($searching)
+                .onSubmit { if let first = results.first { choose(first.lemma) } }
+            if results.isEmpty {
+                ContentUnavailableView(sq ? "Nuk u gjet asnjë emër" : "No nouns found", systemImage: "magnifyingglass")
+            } else {
+                List(results) { noun in
+                    Button { choose(noun.lemma) } label: {
+                        HStack {
+                            Text(noun.lemma).bold()
+                            Spacer()
+                            Text(noun.plural).foregroundStyle(.secondary)
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                }.listStyle(.plain).id(prefix)
+            }
+        }.padding().frame(width: 355, height: 360)
+            .onAppear { searching = true }
     }
 }

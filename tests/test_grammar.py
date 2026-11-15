@@ -66,3 +66,19 @@ def test_reviewed_forms(grammar, word, slot, expected):
 
 def test_final_digraph(grammar):
     assert grammar.generate("zog", "NOM", "PL", "DEF") == ["zogjtë"]
+
+
+@pytest.mark.parametrize("lemma,slot,form", [
+    ("vëlla", "ACC SG DEF", "vëllanë"),
+    ("grua", "NOM PL DEF", "gratë"),
+    ("grua", "DAT SG NDEF", "gruaje"),
+    ("karrige", "NOM SG DEF", "karrigia"),
+    ("natë", "NOM PL DEF", "netët"),
+    ("natë", "GEN PL DEF", "netëve"),
+    ("mësues", "NOM PL DEF", "mësuesit"),
+    ("student", "NOM PL DEF", "studentët"),
+    ("raketë", "ACC PL DEF", "raketat"),
+])
+def test_expansion(grammar, lemma, slot, form):
+    assert grammar.generate(lemma, *slot.split()) == [form]
+    assert "+".join([lemma, "N", *slot.split()]) in grammar.analyze(form)

@@ -1,0 +1,24 @@
+{
+  "lemmas": 1000,
+  "tested": 146,
+  "matching_lemmas": 138,
+  "rows": 2628,
+  "correct": 2571,
+  "forms": 2443,
+  "hits": 2391,
+  "exact": 2386,
+  "tenses": {
+    "PRS": {
+      "rows": 876,
+      "correct": 864
+    },
+    "IPFV": {
+      "rows": 876,
+      "correct": 858
+    },
+    "PST": {
+      "rows": 876,
+      "correct": 849
+    }
+  }
+}

@@ -1,0 +1,115 @@
+direction	input	expected	returned
+generate	iki+V+1+SG+PST	ikia	ika
+generate	iki+V+1+PL+PST	ikiëm	ikëm
+generate	iki+V+3+PL+PST	ikiën	ikën
+generate	iki+V+2+PL+PST	ikiët	ikët
+generate	iki+V+2+SG+PST	ikie	ike
+generate	iki+V+1+PL+PRS	ikiim	ikim
+generate	iki+V+3+PL+PRS	ikiin	ikin
+generate	iki+V+3+SG+PST	ikii	iku
+generate	iki+V+1+SG+IPFV	ikija	ikja
+generate	iki+V+2+SG+IPFV	ikije	ikje
+generate	iki+V+1+PL+IPFV	ikinim	iknim
+generate	iki+V+3+PL+IPFV	ikinin	iknin
+generate	iki+V+2+PL+IPFV	ikinit	iknit
+generate	iki+V+2+PL+PRS	ikini	ikni
+generate	iki+V+3+SG+IPFV	ikite	ikte
+generate	iki+V+2+SG+PRS	iki	ikën
+generate	iki+V+3+SG+PRS	iki	ikën
+generate	lë+V+2+PL+PRS	lëni	lini
+generate	mbroj+V+3+SG+PST	mbroi	mbrojti
+generate	mbroj+V+1+SG+PST	mbrova	mbrojta
+generate	mbroj+V+2+SG+PST	mbrove	mbrojte
+generate	mbroj+V+1+PL+PST	mbruam	mbrojtëm
+generate	mbroj+V+3+PL+PST	mbruan	mbrojtën
+generate	mbroj+V+2+PL+PST	mbruat	mbrojtët
+generate	ndih+V+3+SG+PST	ndihi	ndihu
+generate	prek+V+3+SG+PST	preki	preku
+generate	shuaj+V+1+PL+PRS	shuajim	shuajmë
+generate	shuaj+V+3+PL+PRS	shuajin	shuajnë
+generate	shuaj+V+1+SG+IPFV	shuajja	shuaja
+generate	shuaj+V+2+SG+IPFV	shuajje	shuaje
+generate	shuaj+V+1+PL+IPFV	shuajnim	shuanim
+generate	shuaj+V+3+PL+IPFV	shuajnin	shuanin
+generate	shuaj+V+2+PL+IPFV	shuajnit	shuanit
+generate	shuaj+V+2+PL+PRS	shuajni	shuani
+generate	shuaj+V+1+SG+PST	shuajta	shova
+generate	shuaj+V+1+PL+PST	shuajtëm	shuam
+generate	shuaj+V+3+PL+PST	shuajtën	shuan
+generate	shuaj+V+2+PL+PST	shuajtët	shuat
+generate	shuaj+V+2+SG+PST	shuajte	shove
+generate	shuaj+V+3+SG+IPFV	shuajte	shuante
+generate	shuaj+V+3+SG+PST	shuajti	shoi
+generate	shuaj+V+2+SG+PRS	shuaj	shuan
+generate	shuaj+V+3+SG+PRS	shuaj	shuan
+generate	zbeh+V+3+SG+PST	zbehi	zbehu
+generate	zgjedh+V+1+SG+PST	zgjedha	zgjodha
+generate	zgjedh+V+1+PL+PST	zgjedhëm	zgjodhëm
+generate	zgjedh+V+3+PL+PST	zgjedhën	zgjodhën
+generate	zgjedh+V+2+PL+PST	zgjedhët	zgjodhët
+generate	zgjedh+V+2+SG+PST	zgjedhe	zgjodhe
+generate	zgjedh+V+3+SG+PST	zgjedhi	zgjodhi
+generate	zgjedh+V+1+SG+IPFV	zgjedhja	zgjidhja
+generate	zgjedh+V+2+SG+IPFV	zgjedhje	zgjidhje
+generate	zgjedh+V+1+PL+IPFV	zgjedhnim	zgjidhnim
+generate	zgjedh+V+3+PL+IPFV	zgjedhnin	zgjidhnin
+generate	zgjedh+V+2+PL+IPFV	zgjedhnit	zgjidhnit
+generate	zgjedh+V+2+PL+PRS	zgjedhni	zgjidhni
+generate	zgjedh+V+3+SG+IPFV	zgjedhte	zgjidhte
+analyze	iki	iki+V+1+SG+PRS|iki+V+2+SG+PRS|iki+V+3+SG+PRS	iki+V+1+SG+PRS
+analyze	ikia	iki+V+1+SG+PST	
+analyze	ikie	iki+V+2+SG+PST	
+analyze	ikii	iki+V+3+SG+PST	
+analyze	ikiim	iki+V+1+PL+PRS	
+analyze	ikiin	iki+V+3+PL+PRS	
+analyze	ikija	iki+V+1+SG+IPFV	
+analyze	ikije	iki+V+2+SG+IPFV	
+analyze	ikini	iki+V+2+PL+PRS	
+analyze	ikinim	iki+V+1+PL+IPFV	
+analyze	ikinin	iki+V+3+PL+IPFV	
+analyze	ikinit	iki+V+2+PL+IPFV	
+analyze	ikite	iki+V+3+SG+IPFV	
+analyze	ikiëm	iki+V+1+PL+PST	
+analyze	ikiën	iki+V+3+PL+PST	
+analyze	ikiët	iki+V+2+PL+PST	
+analyze	lamë	lë+V+1+PL+PST	laj+V+1+PL+PST|lë+V+1+PL+PST
+analyze	lanë	lë+V+3+PL+PST	laj+V+3+PL+PST|lë+V+3+PL+PST
+analyze	latë	lë+V+2+PL+PST	laj+V+2+PL+PST|lë+V+2+PL+PST
+analyze	lëni	lë+V+2+PL+PRS	
+analyze	mbroi	mbroj+V+3+SG+PST	
+analyze	mbrova	mbroj+V+1+SG+PST	
+analyze	mbrove	mbroj+V+2+SG+PST	
+analyze	mbruam	mbroj+V+1+PL+PST	
+analyze	mbruan	mbroj+V+3+PL+PST	
+analyze	mbruat	mbroj+V+2+PL+PST	
+analyze	ndihi	ndih+V+3+SG+PST	
+analyze	preki	prek+V+3+SG+PST	
+analyze	shuaj	shuaj+V+1+SG+PRS|shuaj+V+2+SG+PRS|shuaj+V+3+SG+PRS	shuaj+V+1+SG+PRS
+analyze	shuajim	shuaj+V+1+PL+PRS	
+analyze	shuajin	shuaj+V+3+PL+PRS	
+analyze	shuajja	shuaj+V+1+SG+IPFV	
+analyze	shuajje	shuaj+V+2+SG+IPFV	
+analyze	shuajni	shuaj+V+2+PL+PRS	
+analyze	shuajnim	shuaj+V+1+PL+IPFV	
+analyze	shuajnin	shuaj+V+3+PL+IPFV	
+analyze	shuajnit	shuaj+V+2+PL+IPFV	
+analyze	shuajta	shuaj+V+1+SG+PST	
+analyze	shuajte	shuaj+V+2+SG+PST|shuaj+V+3+SG+IPFV	
+analyze	shuajti	shuaj+V+3+SG+PST	
+analyze	shuajtëm	shuaj+V+1+PL+PST	
+analyze	shuajtën	shuaj+V+3+PL+PST	
+analyze	shuajtët	shuaj+V+2+PL+PST	
+analyze	zbehi	zbeh+V+3+SG+PST	
+analyze	zgjedha	zgjedh+V+1+SG+PST	
+analyze	zgjedhe	zgjedh+V+2+SG+PST	
+analyze	zgjedhi	zgjedh+V+3+SG+PST	
+analyze	zgjedhja	zgjedh+V+1+SG+IPFV	
+analyze	zgjedhje	zgjedh+V+2+SG+IPFV	
+analyze	zgjedhni	zgjedh+V+2+PL+PRS	
+analyze	zgjedhnim	zgjedh+V+1+PL+IPFV	
+analyze	zgjedhnin	zgjedh+V+3+PL+IPFV	
+analyze	zgjedhnit	zgjedh+V+2+PL+IPFV	
+analyze	zgjedhte	zgjedh+V+3+SG+IPFV	
+analyze	zgjedhëm	zgjedh+V+1+PL+PST	
+analyze	zgjedhën	zgjedh+V+3+PL+PST	
+analyze	zgjedhët	zgjedh+V+2+PL+PST	

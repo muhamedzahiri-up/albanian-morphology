@@ -12,6 +12,14 @@ def singular(noun, enhanced):
         base = (noun.stem or word) if enhanced else word
         article = noun.kind
         return word, base + article, base + article + "n", base + article, base + article + "t"
+    if noun.kind == "ai":
+        return word, word+"i", word+"në", word+"i", word+"it"
+    if noun.kind == "ja":
+        return word, noun.stem+"a", word+"në", noun.stem+"e", word+"së"
+    if noun.kind == "jo":
+        return word, noun.stem+"a", word+"n", noun.stem+"e", word+"s"
+    if noun.nom_stem:
+        return word, noun.nom_stem+"a", word+"n", noun.stem+"e", word+"s"
     if noun.kind == "a":
         base = word[:-1]
         return word, base+"a", base+"ën", base+"e", base+"ës"
@@ -28,6 +36,10 @@ def singular(noun, enhanced):
 
 def plural_parts(noun, enhanced):
     base = noun.plural
+    if noun.article:
+        oblique = "ëve" if noun.article == "ët" else "ve"
+        ablative = {"ët": "ësh", "it": "ish"}.get(noun.article, "sh")
+        return base, base+noun.article, base+oblique, base+ablative
     article = "t" if base.endswith(("a", "e", "ë")) else "të"
     if base.endswith("j") and not base.endswith("gj"):
         article = "t"
@@ -79,19 +91,40 @@ def compile_grammar(nouns, enhanced):
 
 
 class Grammar:
-    def __init__(self, enhanced=True):
-        self.nouns = read_lexicon()
-        self.fst = compile_grammar(self.nouns, enhanced)
+    def __init__(self, enhanced=True, *, core_only=False):
+        self.nouns = read_lexicon(core_only=core_only)
+        self.enhanced = enhanced
+        self.machines = {}
+        self.groups = defaultdict(dict)
+        # Keep the original benchmark as one machine. In the app, index both
+        # sides of the relation so e.g. "grua" is also reachable via "gra".
+        self.width = 0 if core_only else 3
+        for noun in self.nouns.values():
+            forms = singular(noun, enhanced) + plural_parts(noun, enhanced)
+            for key in {form[:self.width] for form in forms}:
+                self.groups[key][noun.lemma] = noun
+
+    def _machine(self, word):
+        key = word[:self.width]
+        if key not in self.groups:
+            return None
+        if key not in self.machines:
+            self.machines[key] = compile_grammar(self.groups[key], self.enhanced)
+        return self.machines[key]
 
     def generate(self, lemma, case, number, definiteness):
         lemma = clean(lemma)
         slot = (case, number, definiteness)
         if slot not in SLOTS:
             raise ValueError("Unsupported noun features")
-        return sorted(set(self.fst.generate("+".join((lemma, "N", *slot)))))
+        if lemma not in self.nouns:
+            return []
+        return sorted(set(self._machine(lemma).generate("+".join((lemma, "N", *slot)))))
 
     def analyze(self, word):
-        return sorted(set(self.fst.analyze(clean(word))))
+        word = clean(word)
+        machine = self._machine(word)
+        return sorted(set(machine.analyze(word))) if machine is not None else []
 
 
 def clean(text):

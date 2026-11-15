@@ -1,5 +1,7 @@
 {
-  "lexicon": 108,
+  "lexicon": 10000,
+  "core_lemmas": 108,
+  "reference_lemmas": 107,
   "unseen_lemmas": 32,
   "baseline": {
     "forms": 858,
