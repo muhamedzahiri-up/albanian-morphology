@@ -41,6 +41,9 @@ def query(args):
     if len(rest) != 1:
         raise ValueError("Expected one word or linked adjective")
     text = rest[0]
+    if action == "trace":
+        from .trace import trace
+        return {"traces": trace(text)}
     if action == "analyze":
         linker, word = adjectives.split_input(text)
         readings = adjectives.AdjectiveGrammar().analyze(text)

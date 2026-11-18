@@ -60,6 +60,7 @@ struct Metrics: Decodable, Sendable {
 }
 
 struct Reply: Decodable, Sendable {
+    var traces: [FSTTrace]?
     var nouns: [Noun]?
     var adjectives: [Adjective]?
     var verbs: [Verb]?
