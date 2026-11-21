@@ -60,6 +60,9 @@ struct Metrics: Decodable, Sendable {
 }
 
 struct Reply: Decodable, Sendable {
+    var comparison: ModelComparison?
+    var rankings: [ReadingRanking]?
+    var paradigms: [PredictedParadigm]?
     var traces: [FSTTrace]?
     var nouns: [Noun]?
     var adjectives: [Adjective]?

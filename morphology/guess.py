@@ -10,20 +10,26 @@ class Prediction:
     readings: list[str]
 
 
-def guesses(word):
-    # Infer unknown stems from supported productive patterns using the
-    # same suffix rules as generation. Require an overt ending.
-    patterns = [
-        ("M", "i", "", "e"),
-        ("M", "i", "", "ë"),
-        ("M", "u", "", "ë"),
-        ("F", "a", "ë", "a"),
-        ("F", "e", "e", "e"),
-        ("F", "ia", "i", "i"),
-    ]
-    candidates = set()
-    for gender, kind, final, plural in patterns:
-        sample = Noun("x"+final, gender, kind, "x"+plural, "")
+PATTERNS = (
+    ("M", "i", "", "e"),
+    ("M", "i", "", "ë"),
+    ("M", "u", "", "ë"),
+    ("F", "a", "ë", "a"),
+    ("F", "e", "e", "e"),
+    ("F", "ia", "i", "i"),
+)
+
+
+def pattern_noun(stem, pattern):
+    gender, kind, final, plural = pattern
+    return Noun(stem + final, gender, kind, stem + plural, "")
+
+
+def hypotheses(word):
+    # Each item retains the class and overt ending used to infer the reading.
+    for pattern_id, pattern in enumerate(PATTERNS):
+        gender, kind, _, _ = pattern
+        sample = pattern_noun("x", pattern)
         for slot in SLOTS:
             ending = realize(sample, *slot)[1:]
             if not ending or not word.endswith(ending):
@@ -33,8 +39,12 @@ def guesses(word):
                 continue
             if gender == "M" and (stem[-1] in "kgh") != (kind == "u"):
                 continue
-            candidates.add("+".join((stem+final, "N", *slot)))
-    return sorted(candidates)
+            noun = pattern_noun(stem, pattern)
+            yield "+".join((noun.lemma, "N", *slot)), pattern_id, len(ending)
+
+
+def guesses(word):
+    return sorted({reading for reading, _, _ in hypotheses(word)})
 
 
 def lookup(grammar, text):

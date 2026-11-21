@@ -1,0 +1,33 @@
+{
+  "train_lemmas": 8087,
+  "unseen_lemmas": 32,
+  "scores": [
+    {
+      "model": "rules",
+      "forms": 255,
+      "hits": 201,
+      "top_one": 170,
+      "top_three": 187,
+      "mrr": 0.6998412698412697,
+      "mean_us": 2.3611098039215683
+    },
+    {
+      "model": "logistic",
+      "forms": 255,
+      "hits": 201,
+      "top_one": 162,
+      "top_three": 177,
+      "mrr": 0.6755957767722475,
+      "mean_us": 9.733658823529412
+    },
+    {
+      "model": "neural",
+      "forms": 255,
+      "hits": 201,
+      "top_one": 172,
+      "top_three": 180,
+      "mrr": 0.7027777777777778,
+      "mean_us": 23.491501960784312
+    }
+  ]
+}

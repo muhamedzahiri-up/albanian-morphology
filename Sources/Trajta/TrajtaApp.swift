@@ -15,6 +15,7 @@ struct TrajtaApp: App {
 enum Pane: String, CaseIterable, Identifiable {
     case analyze = "text.magnifyingglass", generate = "wand.and.stars"
     case formation = "plus.square.on.square", lexicon = "books.vertical", evaluate = "chart.bar.xaxis"
+    case models = "chart.bar.doc.horizontal"
     case trace = "point.3.connected.trianglepath.dotted"
     var id: Self { self }
     func title(_ sq: Bool) -> String {
@@ -23,6 +24,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .generate: sq ? "Gjeneruesi" : "Generator"
         case .formation: sq ? "Fjalëformimi" : "Word formation"
         case .lexicon: sq ? "Leksikoni" : "Lexicon"
+        case .models: sq ? "Krahasimi i modeleve" : "Model comparison"
         case .trace: sq ? "Transduktori" : "FST explorer"
         case .evaluate: sq ? "Vlerësimi" : "Evaluation"
         }
@@ -95,6 +97,8 @@ struct Workspace: View {
                                 Generator(sq: sq, engine: engine, nouns: nouns, lemma: $lemma, analyze: analyze)
                             }
                         }
+                    case .models:
+                        PredictionView(sq: sq, engine: engine)
                     case .trace:
                         FSTExplorer(sq: sq, engine: engine, initialWord: input)
                     case .evaluate:

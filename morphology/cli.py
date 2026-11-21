@@ -10,6 +10,10 @@ from .lexicon import ROOT, SLOTS
 
 def query(args):
     action, *rest = args
+    if action == "compare-models":
+        if rest:
+            raise ValueError("Expected no additional arguments")
+        return {"comparison": json.loads((ROOT / "results/noun-ranking.json").read_text())}
     if action == "summary":
         from .lexicon import read_lexicon
         metrics = json.loads((ROOT / "results/metrics.json").read_text())
@@ -41,6 +45,9 @@ def query(args):
     if len(rest) != 1:
         raise ValueError("Expected one word or linked adjective")
     text = rest[0]
+    if action == "predict-noun":
+        from .prediction import predict
+        return predict(text)
     if action == "trace":
         from .trace import trace
         return {"traces": trace(text)}
