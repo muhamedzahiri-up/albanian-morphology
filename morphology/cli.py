@@ -45,6 +45,10 @@ def query(args):
     if len(rest) != 1:
         raise ValueError("Expected one word or linked adjective")
     text = rest[0]
+    if action == "context":
+        from .context import ContextAnalyzer
+        return {"context_tokens": ContextAnalyzer().sentence(text),
+                "context_report": json.loads((ROOT / "results/context.json").read_text())}
     if action == "predict-noun":
         from .prediction import predict
         return predict(text)

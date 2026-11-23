@@ -60,6 +60,8 @@ struct Metrics: Decodable, Sendable {
 }
 
 struct Reply: Decodable, Sendable {
+    var contextTokens: [ContextToken]?
+    var contextReport: ContextReport?
     var comparison: ModelComparison?
     var rankings: [ReadingRanking]?
     var paradigms: [PredictedParadigm]?
