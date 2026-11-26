@@ -64,7 +64,10 @@ struct ContextView: View {
                 let result = try await engine.run(["context", request])
                 guard !Task.isCancelled else { return }
                 reply = result
-                selected = result.contextTokens?.last(where: { !$0.readings.isEmpty })?.id
+                let categoryAmbiguity = result.contextTokens?.first { token in
+                    Set(token.readings.compactMap { $0.split(separator: "+").dropFirst().first }).count > 1
+                }
+                selected = categoryAmbiguity?.id ?? result.contextTokens?.last(where: { !$0.readings.isEmpty })?.id
                     ?? result.contextTokens?.first?.id
             } catch {
                 guard !Task.isCancelled else { return }

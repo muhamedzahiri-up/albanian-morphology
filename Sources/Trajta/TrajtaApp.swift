@@ -15,6 +15,7 @@ struct TrajtaApp: App {
 enum Pane: String, CaseIterable, Identifiable {
     case analyze = "text.magnifyingglass", generate = "wand.and.stars"
     case formation = "plus.square.on.square", lexicon = "books.vertical", evaluate = "chart.bar.xaxis"
+    case assistant = "text.bubble"
     case context = "text.alignleft"
     case models = "chart.bar.doc.horizontal"
     case trace = "point.3.connected.trianglepath.dotted"
@@ -25,6 +26,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .generate: sq ? "Gjeneruesi" : "Generator"
         case .formation: sq ? "Fjalëformimi" : "Word formation"
         case .lexicon: sq ? "Leksikoni" : "Lexicon"
+        case .assistant: sq ? "Asistenti gjuhësor" : "Language assistant"
         case .context: sq ? "Analiza në fjali" : "Sentence analysis"
         case .models: sq ? "Krahasimi i modeleve" : "Model comparison"
         case .trace: sq ? "Transduktori" : "FST explorer"
@@ -99,6 +101,8 @@ struct Workspace: View {
                                 Generator(sq: sq, engine: engine, nouns: nouns, lemma: $lemma, analyze: analyze)
                             }
                         }
+                    case .assistant:
+                        MorphologyAssistant(sq: sq, engine: engine, initialWord: input)
                     case .context:
                         ContextView(sq: sq, engine: engine)
                     case .models:
