@@ -60,6 +60,8 @@ struct Metrics: Decodable, Sendable {
 }
 
 struct Reply: Decodable, Sendable {
+    var wordClasses: [WordClassEntry]?
+    var wordClassForms: [WordClassForm]?
     var contextTokens: [ContextToken]?
     var contextReport: ContextReport?
     var comparison: ModelComparison?

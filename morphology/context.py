@@ -8,9 +8,10 @@ from .classifier import Classifier
 from .grammar import Grammar
 from .lexicon import ROOT
 from .verbs import VerbGrammar
+from . import word_classes
 
-POS = {"N": "NOUN", "ADJ": "ADJ", "V": "VERB"}
-TOKEN = re.compile(r"[^\W\d_]+|\d+|[^\w\s]", re.UNICODE)
+POS = {"N": "NOUN", "ADJ": "ADJ", "V": "VERB", **word_classes.CONTEXT_POS}
+TOKEN = re.compile(r"[sStT]['’ʼ]|[^\W\d_]+|\d+|[^\w\s]", re.UNICODE)
 
 
 def tokenize(sentence):
@@ -37,8 +38,8 @@ def classifier():
 
 
 def category(reading):
-    _, pos, detail, *_ = reading.split("+")
-    return POS[pos], detail if pos == "N" else None
+    _, pos, *features = reading.split("+")
+    return POS[pos], features[0] if pos == "N" else None
 
 
 def candidate_score(reading, probabilities):
@@ -54,7 +55,10 @@ class ContextAnalyzer:
         self.verbs = VerbGrammar()
 
     def candidates(self, word):
-        return self.nouns.analyze(word) + self.adjectives.analyze(word) + self.verbs.analyze(word)
+        extra = word_classes.analyze(word)
+        if not word.isalpha():
+            return extra
+        return self.nouns.analyze(word) + self.adjectives.analyze(word) + self.verbs.analyze(word) + extra
 
     def sentence(self, sentence):
         words = tokenize(sentence)
@@ -64,7 +68,7 @@ class ContextAnalyzer:
         for index, word in enumerate(words):
             readings = []
             preferred = []
-            if word.isalpha() and len(word) <= 64:
+            if len(word) <= 64 and (word.isalpha() or word_classes.normalize_form(word) in {"s'", "t'"}):
                 scores = classifier().probabilities(features(words, index))
                 candidates = {reading: candidate_score(reading, scores)
                               for reading in self.candidates(word.lower())}

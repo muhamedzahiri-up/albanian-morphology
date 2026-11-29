@@ -15,6 +15,7 @@ struct TrajtaApp: App {
 enum Pane: String, CaseIterable, Identifiable {
     case analyze = "text.magnifyingglass", generate = "wand.and.stars"
     case formation = "plus.square.on.square", lexicon = "books.vertical", evaluate = "chart.bar.xaxis"
+    case wordClasses = "list.bullet.rectangle"
     case assistant = "text.bubble"
     case context = "text.alignleft"
     case models = "chart.bar.doc.horizontal"
@@ -26,6 +27,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .generate: sq ? "Gjeneruesi" : "Generator"
         case .formation: sq ? "Fjalëformimi" : "Word formation"
         case .lexicon: sq ? "Leksikoni" : "Lexicon"
+        case .wordClasses: sq ? "Klasat e fjalëve" : "Word classes"
         case .assistant: sq ? "Asistenti gjuhësor" : "Language assistant"
         case .context: sq ? "Analiza në fjali" : "Sentence analysis"
         case .models: sq ? "Krahasimi i modeleve" : "Model comparison"
@@ -45,6 +47,7 @@ struct Workspace: View {
     @State private var verb = "punoj"
     @State private var category = Category.noun
     @State private var input = "librat"
+    @State private var wordClassSelection: WordClassKey?
     @State private var expression = "faqe + zi"
     @State private var engine = Engine()
 
@@ -81,10 +84,8 @@ struct Workspace: View {
                 } else if let nouns = data.nouns, let adjectives = data.adjectives, let verbs = data.verbs {
                     switch pane {
                     case .analyze:
-                        Analyzer(sq: sq, engine: engine, nouns: nouns, input: $input, generate: generate) { text in
-                            expression = text
-                            pane = .formation
-                        }
+                        Analyzer(sq: sq, engine: engine, nouns: nouns, input: $input,
+                                 generate: generate, formWord: formWord, browseWordClass: browseWordClass)
                     case .formation:
                         WordFormation(sq: sq, engine: engine, input: $expression, analyze: analyze)
                     case .generate:
@@ -101,6 +102,8 @@ struct Workspace: View {
                                 Generator(sq: sq, engine: engine, nouns: nouns, lemma: $lemma, analyze: analyze)
                             }
                         }
+                    case .wordClasses:
+                        WordClassesView(sq: sq, engine: engine, selection: $wordClassSelection, analyze: analyze)
                     case .assistant:
                         MorphologyAssistant(sq: sq, engine: engine, initialWord: input)
                     case .context:
@@ -120,6 +123,16 @@ struct Workspace: View {
             .navigationTitle(pane.title(sq))
             .task { await load() }
         }
+    }
+
+    private func formWord(_ word: String) {
+        expression = word
+        pane = .formation
+    }
+
+    private func browseWordClass(_ key: WordClassKey) {
+        wordClassSelection = key
+        pane = .wordClasses
     }
 
     private func analyze(_ word: String) {
@@ -145,6 +158,22 @@ struct Workspace: View {
 }
 
 func term(_ code: String, _ sq: Bool) -> String {
+    let words = [
+        "ARTCL": ("Nyjë", "Article"), "PRON": ("Përemër", "Pronoun"), "ADV": ("Ndajfolje", "Adverb"),
+        "ADP": ("Parafjalë", "Preposition"), "CCONJ": ("Lidhëz bashkërenditëse", "Coordinating conjunction"),
+        "SCONJ": ("Lidhëz nënrenditëse", "Subordinating conjunction"), "PART": ("Pjesëz", "Particle"),
+        "NUM": ("Numëror", "Numeral"), "INTJ": ("Pasthirrmë", "Interjection"),
+        "PREART": ("E përparme", "Preposed"), "INDEFART": ("E pashquar", "Indefinite"),
+        "PERS": ("Vetor", "Personal"), "DEM": ("Dëftor", "Demonstrative"), "REL": ("Lidhor", "Relative"),
+        "REFL": ("Vetvetor", "Reflexive"), "INDEF": ("I pacaktuar", "Indefinite"),
+        "INTERR": ("Pyetës", "Interrogative"), "POSS": ("Pronor", "Possessive"),
+        "OWNER_SG": ("Zotërues në njëjës", "Singular possessor"), "OWNER_PL": ("Zotërues në shumës", "Plural possessor"),
+        "CLITIC": ("Trajtë e shkurtër", "Clitic"), "TIME": ("Kohë", "Time"), "PLACE": ("Vend", "Place"),
+        "MANNER": ("Mënyrë", "Manner"), "DEGREE": ("Sasi a shkallë", "Degree"),
+        "MODAL": ("Modalitet", "Modality"), "CAUSE": ("Shkak", "Cause"), "NEG": ("Mohore", "Negative"),
+        "FUT": ("E ardhme", "Future"), "SBJV": ("Lidhore", "Subjunctive"),
+        "GER": ("Përcjellore", "Gerund"), "CARD": ("Themelor", "Cardinal"),
+    ]
     let terms = ["NOM": ("Emërore", "Nominative"), "ACC": ("Kallëzore", "Accusative"),
                  "GEN": ("Gjinore", "Genitive"), "DAT": ("Dhanore", "Dative"),
                  "ABL": ("Rrjedhore", "Ablative"), "PL": ("Shumës", "Plural"),
@@ -156,7 +185,7 @@ func term(_ code: String, _ sq: Bool) -> String {
                  "1": ("Veta I", "1st person"), "2": ("Veta II", "2nd person"),
                  "3": ("Veta III", "3rd person"), "PRS": ("E tashme", "Present"),
                  "IPFV": ("E pakryer", "Imperfect"), "PST": ("E kryer e thjeshtë", "Simple past")]
-    guard let pair = terms[code] else { return code }
+    guard let pair = terms[code] ?? words[code] else { return code }
     return sq ? pair.0 : pair.1
 }
 

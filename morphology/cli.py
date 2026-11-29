@@ -2,7 +2,7 @@
 import json
 import sys
 from dataclasses import asdict
-from . import adjectives, compounds, verbs
+from . import adjectives, compounds, verbs, word_classes
 from .grammar import Grammar, clean
 from .guess import lookup
 from .lexicon import ROOT, SLOTS
@@ -10,6 +10,15 @@ from .lexicon import ROOT, SLOTS
 
 def query(args):
     action, *rest = args
+    if action == "word-classes":
+        if rest:
+            raise ValueError("Expected no additional arguments")
+        return {"word_classes": word_classes.inventory()}
+    if action == "word-class-forms":
+        if len(rest) != 2:
+            raise ValueError("Expected a lemma and a word class")
+        forms = word_classes.forms(*rest)
+        return {"source": "dictionary" if forms else "none", "word_class_forms": forms}
     if action == "compare-models":
         if rest:
             raise ValueError("Expected no additional arguments")
@@ -56,8 +65,14 @@ def query(args):
         from .trace import trace
         return {"traces": trace(text)}
     if action == "analyze":
-        linker, word = adjectives.split_input(text)
-        readings = adjectives.AdjectiveGrammar().analyze(text)
+        extra = word_classes.analyze(text)
+        try:
+            linker, word = adjectives.split_input(text)
+        except ValueError:
+            if extra:
+                return {"source": "dictionary", "readings": extra}
+            raise
+        readings = extra + adjectives.AdjectiveGrammar().analyze(text)
         known_compounds = []
         if not linker:
             known_compounds = compounds.decompose(word, known_only=True)

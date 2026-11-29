@@ -1,8 +1,8 @@
 {
   "tokens": 372,
   "label_correct": 245,
-  "eligible": 51,
-  "contextual": 36,
-  "prior": 31,
+  "eligible": 148,
+  "contextual": 113,
+  "prior": 70,
   "train_tokens": 2879
 }

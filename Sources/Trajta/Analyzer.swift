@@ -7,6 +7,7 @@ struct Analyzer: View {
     @Binding var input: String
     let generate: (String, Category) -> Void
     let formWord: (String) -> Void
+    let browseWordClass: (WordClassKey) -> Void
     @State private var query = ""
     @State private var result = Reply()
     @State private var busy = false
@@ -21,7 +22,7 @@ struct Analyzer: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Heading(title: sq ? "Analizo një fjalë" : "Analyze a word",
-                        note: sq ? "Gjej leximet e mundshme për një emër, mbiemër ose folje." : "Explore all readings of a noun, adjective or verb.")
+                        note: sq ? "Gjej leximet dhe klasat e mundshme të një fjale." : "Explore the possible readings and classes of a word.")
                 HStack {
                     TextField(sq ? "Shkruaj një fjalë" : "Enter a word", text: $input)
                         .font(.title2).onSubmit(submit)
@@ -30,7 +31,7 @@ struct Analyzer: View {
                 }.controlSize(.extraLarge)
                 HStack {
                     Text(sq ? "Provo" : "Try").foregroundStyle(.secondary)
-                    ForEach(["librat", "e bukur", "faqezi", "punon", "vesh", "gropat"], id: \.self) { word in
+                    ForEach(["librat", "e bukur", "vesh", "të", "dje", "sepse"], id: \.self) { word in
                         Button(word) { input = word; query = word }
                     }
                 }
@@ -38,7 +39,7 @@ struct Analyzer: View {
                 if busy { ProgressView() }
                 else if let failure {
                     Text(failure == .invalid
-                         ? (sq ? "Shkruaj një fjalë me deri në 64 shkronja, me ose pa nyjën i, e ose të." : "Enter up to 64 letters, optionally preceded by i, e or të.")
+                         ? (sq ? "Shkruaj një fjalë ose një tog të njohur, si “i bukur” ose “në qoftë se”." : "Enter a word or a supported expression, such as “i bukur” or “në qoftë se”.")
                          : (sq ? "Gabim gjatë ekzekutimit të Python." : "Python could not run the query."))
                 } else if result.source == "none" {
                     Text(sq ? "Pa përputhje për “\(query)”." : "No match for “\(query)”.")
@@ -68,7 +69,7 @@ struct Analyzer: View {
                     }
                     ForEach(rows, id: \.self) { reading in
                         let tags = reading.components(separatedBy: "+")
-                        if tags.count == 5, let category = Category(rawValue: tags[1]) {
+                        if tags.count >= 2 {
                             HStack(spacing: 16) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(tags[0]).font(.title2.bold())
@@ -79,12 +80,19 @@ struct Analyzer: View {
                                         Text(term(tags[1], sq)).font(.callout).foregroundStyle(.secondary)
                                     }
                                 }.frame(width: 145, alignment: .leading)
-                                ForEach(2..<5, id: \.self) { i in
-                                    Text(term(tags[i], sq)).frame(maxWidth: .infinity, alignment: .leading)
-                                }
+                                Text(tags.dropFirst(2).map { term($0, sq) }.joined(separator: " · "))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 if known {
-                                    Button { generate(tags[0], category) } label: {
-                                        Label(sq ? "Gjenero" : "Inflect", systemImage: "arrow.right")
+                                    if let category = Category(rawValue: tags[1]) {
+                                        Button { generate(tags[0], category) } label: {
+                                            Label(sq ? "Gjenero" : "Inflect", systemImage: "arrow.right")
+                                        }
+                                    } else {
+                                        Button {
+                                            browseWordClass(WordClassKey(lemma: tags[0], category: tags[1]))
+                                        } label: {
+                                            Label(sq ? "Trajtat" : "Forms", systemImage: "arrow.right")
+                                        }
                                     }
                                 }
                             }.font(.title3).textSelection(.enabled)

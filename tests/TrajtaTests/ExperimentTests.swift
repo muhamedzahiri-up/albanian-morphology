@@ -41,5 +41,22 @@ import Testing
     #expect(noun.preferred.first?.contains("+N+") == true)
     #expect(verb.preferred.first?.contains("+V+") == true)
     #expect(verb.preferred.count == 3)
-    #expect(nounContext.contextReport?.eligible == 51)
+    #expect(nounContext.contextReport?.eligible == 148)
+}
+
+@Test func wordClassesPreserveAmbiguityAndReturnForms() async throws {
+    let engine = Engine()
+    let articles = try await engine.run(["analyze", "të"])
+    let readings = try #require(articles.readings)
+    #expect(readings.contains("të+ARTCL+PREART"))
+    #expect(readings.contains("të+PART+SBJV"))
+    #expect(readings.contains("ti+PRON+PERS+2+SG+DAT+CLITIC"))
+
+    let inventory = try await engine.run(["word-classes"])
+    #expect(Set(inventory.wordClasses?.map(\.category) ?? []).count == 9)
+    let paradigm = try await engine.run(["word-class-forms", "ai", "PRON"])
+    #expect(paradigm.wordClassForms?.contains { $0.word == "atij" && $0.features.contains("DAT") } == true)
+
+    let conjunction = try await engine.run(["analyze", "në qoftë se"])
+    #expect(conjunction.readings == ["në qoftë se+SCONJ"])
 }

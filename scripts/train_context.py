@@ -18,7 +18,7 @@ from expand import checked
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from morphology.classifier import train
-from morphology.context import ContextAnalyzer, candidate_score, category, features
+from morphology.context import POS, ContextAnalyzer, candidate_score, category, features
 from morphology.lexicon import ROOT
 
 
@@ -52,7 +52,7 @@ def evaluate(model, train_samples, test):
             counts["tokens"] += 1
             counts["label_correct"] += max(probs, key=probs.get) == label
             pos, _, case = label.partition("/")
-            if pos not in {"NOUN", "VERB", "ADJ"} or not word.isalpha() or len(word) > 64:
+            if pos not in POS.values() or len(word) > 64:
                 continue
             candidates = analyzer.candidates(word.lower())
 
