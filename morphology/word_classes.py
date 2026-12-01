@@ -73,8 +73,11 @@ def index():
 
 
 def inventory():
-    return [dict(lemma=lemma, category=category, count=len({e.word for e in group}))
-            for (lemma, category), group in sorted(index().items())]
+    rows = []
+    for (lemma, category), group in sorted(index().items()):
+        words = sorted({entry.word for entry in group})
+        rows.append(dict(lemma=lemma, category=category, count=len(words), forms=words))
+    return rows
 
 
 def forms(text, category):

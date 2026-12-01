@@ -7,6 +7,7 @@ struct WordClassKey: Hashable, Sendable {
 struct WordClassEntry: Decodable, Identifiable, Sendable {
     let lemma, category: String
     let count: Int
+    let forms: [String]
     var id: WordClassKey { WordClassKey(lemma: lemma, category: category) }
 }
 

@@ -3,7 +3,7 @@ import json
 import sys
 from dataclasses import asdict
 from . import adjectives, compounds, verbs, word_classes
-from .grammar import Grammar, clean
+from .grammar import Grammar, clean, realize
 from .guess import lookup
 from .lexicon import ROOT, SLOTS
 
@@ -30,10 +30,13 @@ def query(args):
         metrics["adjectives"] = json.loads((ROOT / "results/adjectives.json").read_text())
         metrics["verbs"] = json.loads((ROOT / "results/verbs.json").read_text())
         entries = adjectives.read_adjectives().values()
-        return {"verbs": [{"lemma": v.lemma, "forms": v.forms()} for v in verbs.read_verbs().values()],
+        return {"word_classes": word_classes.inventory(),
+                "compound_words": sorted(compounds.inventory()[1]),
+                "verbs": [{"lemma": v.lemma, "forms": v.forms()} for v in verbs.read_verbs().values()],
                 "adjectives": [{"lemma": a.lemma, "article": a.article, "bodies": a.forms()}
                                for a in entries],
-                "nouns": [asdict(n) for n in read_lexicon().values()],
+                "nouns": [dict(asdict(n), forms=sorted({realize(n, *slot) for slot in SLOTS}))
+                          for n in read_lexicon().values()],
                 "metrics": metrics}
     if action in {"compose", "decompose"}:
         if action == "compose":

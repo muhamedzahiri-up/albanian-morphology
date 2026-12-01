@@ -2,6 +2,7 @@ import Foundation
 
 struct Noun: Decodable, Identifiable, Sendable {
     let lemma, gender, kind, plural, stem: String
+    let forms: [String]
     var id: String { lemma }
 }
 
@@ -60,6 +61,7 @@ struct Metrics: Decodable, Sendable {
 }
 
 struct Reply: Decodable, Sendable {
+    var compoundWords: [String]?
     var wordClasses: [WordClassEntry]?
     var wordClassForms: [WordClassForm]?
     var contextTokens: [ContextToken]?
@@ -96,6 +98,16 @@ actor Engine {
             }
         }
         return Bundle.main.bundleURL
+    }
+
+    func loadCatalog() throws -> (Reply, WordCatalog) {
+        let reply = try run(["summary"])
+        guard let nouns = reply.nouns, let adjectives = reply.adjectives, let verbs = reply.verbs,
+              let words = reply.wordClasses, let compounds = reply.compoundWords else {
+            throw EngineError.failed
+        }
+        return (reply, WordCatalog(nouns: nouns, adjectives: adjectives, verbs: verbs,
+                                   words: words, compounds: compounds))
     }
 
     func run(_ args: [String]) throws -> Reply {

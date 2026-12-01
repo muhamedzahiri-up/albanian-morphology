@@ -42,12 +42,10 @@ struct Workspace: View {
     @AppStorage("albanian") private var sq = true
     @State private var data = Reply()
     @State private var failed = false
-    @State private var lemma = "libër"
-    @State private var adjective = "bukur"
-    @State private var verb = "punoj"
-    @State private var category = Category.noun
+    @State private var catalog: WordCatalog?
+    @State private var selected = WordClassKey(lemma: "libër", category: "N")
     @State private var input = "librat"
-    @State private var wordClassSelection: WordClassKey?
+    @State private var wordClassSelection = WordClassKey(lemma: "unë", category: "PRON")
     @State private var expression = "faqe + zi"
     @State private var engine = Engine()
 
@@ -81,7 +79,7 @@ struct Workspace: View {
                     } actions: {
                         Button(sq ? "Riprovo" : "Retry") { Task { await load() } }
                     }
-                } else if let nouns = data.nouns, let adjectives = data.adjectives, let verbs = data.verbs {
+                } else if let nouns = data.nouns, let adjectives = data.adjectives, let catalog {
                     switch pane {
                     case .analyze:
                         Analyzer(sq: sq, engine: engine, nouns: nouns, input: $input,
@@ -90,20 +88,26 @@ struct Workspace: View {
                         WordFormation(sq: sq, engine: engine, input: $expression, analyze: analyze)
                     case .generate:
                         VStack(alignment: .leading, spacing: 0) {
-                            CategoryPicker(sq: sq, category: $category)
+                            CatalogSearch(sq: sq, catalog: catalog, open: showForms, analyze: analyze)
                                 .padding(.horizontal, 34).padding(.top, 24)
-                            switch category {
+                            switch Category(rawValue: selected.category) {
                             case .verb:
-                                Conjugation(sq: sq, engine: engine, verbs: verbs, lemma: $verb, analyze: analyze)
+                                Conjugation(sq: sq, engine: engine, lemma: selected.lemma, analyze: analyze)
                             case .adjective:
                                 Agreement(sq: sq, engine: engine, adjectives: adjectives,
-                                          lemma: $adjective, analyze: analyze)
+                                          lemma: selected.lemma, analyze: analyze)
                             case .noun:
-                                Generator(sq: sq, engine: engine, nouns: nouns, lemma: $lemma, analyze: analyze)
+                                Generator(sq: sq, engine: engine, lemma: selected.lemma, analyze: analyze)
+                            case nil:
+                                WordClassesView(sq: sq, engine: engine, selection: selected, analyze: analyze)
                             }
                         }
                     case .wordClasses:
-                        WordClassesView(sq: sq, engine: engine, selection: $wordClassSelection, analyze: analyze)
+                        VStack(alignment: .leading, spacing: 0) {
+                            CatalogSearch(sq: sq, catalog: catalog, open: openClass, analyze: analyze)
+                                .padding(.horizontal, 34).padding(.top, 24)
+                            WordClassesView(sq: sq, engine: engine, selection: wordClassSelection, analyze: analyze)
+                        }
                     case .assistant:
                         MorphologyAssistant(sq: sq, engine: engine, initialWord: input)
                     case .context:
@@ -115,8 +119,7 @@ struct Workspace: View {
                     case .evaluate:
                         if let report = data.metrics { Evaluation(sq: sq, report: report) }
                     case .lexicon:
-                        Lexicon(sq: sq, nouns: nouns, adjectives: adjectives,
-                                verbs: verbs, category: $category, generate: generate)
+                        Lexicon(sq: sq, catalog: catalog, open: showForms, analyze: analyze)
                     }
                 } else { ProgressView() }
             }
@@ -140,25 +143,41 @@ struct Workspace: View {
         pane = .analyze
     }
 
-    private func generate(_ word: String, _ selected: Category) {
-        category = selected
-        switch selected {
-        case .noun: lemma = word
-        case .adjective: adjective = word
-        case .verb: verb = word
+    private func generate(_ word: String, _ category: Category) {
+        showForms(WordClassKey(lemma: word, category: category.rawValue))
+    }
+
+    private func showForms(_ key: WordClassKey) {
+        if key.category == "COMPOUND" {
+            formWord(key.lemma)
+        } else {
+            selected = key
+            pane = .generate
         }
-        pane = .generate
+    }
+
+    private func openClass(_ key: WordClassKey) {
+        if Category(rawValue: key.category) != nil || key.category == "COMPOUND" {
+            showForms(key)
+        } else {
+            wordClassSelection = key
+        }
     }
 
     private func load() async {
         failed = false
-        do { data = try await engine.run(["summary"]) }
+        do {
+            let (summary, index) = try await engine.loadCatalog()
+            data = summary
+            catalog = index
+        }
         catch { failed = true }
     }
 }
 
 func term(_ code: String, _ sq: Bool) -> String {
     let words = [
+        "COMPOUND": ("Fjalë e përbërë", "Compound"),
         "ARTCL": ("Nyjë", "Article"), "PRON": ("Përemër", "Pronoun"), "ADV": ("Ndajfolje", "Adverb"),
         "ADP": ("Parafjalë", "Preposition"), "CCONJ": ("Lidhëz bashkërenditëse", "Coordinating conjunction"),
         "SCONJ": ("Lidhëz nënrenditëse", "Subordinating conjunction"), "PART": ("Pjesëz", "Particle"),
