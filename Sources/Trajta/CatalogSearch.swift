@@ -31,6 +31,10 @@ struct CatalogSearch: View {
                     }
                 }
             }.controlSize(.large)
+            SpellingSuggestions(sq: sq, catalog: catalog, input: text) { correction in
+                text = correction
+                focused = true
+            }
             if browsing || editing {
                 results
             } else if alternatives.count > 1 {
@@ -90,7 +94,13 @@ struct CatalogSearch: View {
 
     private func submit() {
         guard !normalized.isEmpty else { return }
-        let matches = catalog.matches(text, category: category, exactOnly: true)
+        var matches = catalog.matches(text, category: category, exactOnly: true)
+        if matches.isEmpty {
+            let corrections = catalog.corrections(for: text)
+            if corrections.count == 1, let correction = corrections.first {
+                matches = catalog.matches(correction, category: category, exactOnly: true)
+            }
+        }
         guard let first = matches.first else {
             editing = true
             return

@@ -32,3 +32,22 @@ import Testing
     #expect(catalog.matches("vesh", category: "V", exactOnly: true).first?.id.lemma == "vesh")
     #expect(catalog.matches("xyzq", exactOnly: true).isEmpty)
 }
+
+@Test func spellingSuggestionsAndSentenceSplitting() async throws {
+    let engine = Engine()
+    let (_, catalog) = try await engine.loadCatalog()
+    for spelling in ["keng", "kenge"] {
+        #expect(catalog.suggestions(for: spelling).first?.corrected == "këngë")
+    }
+    #expect(catalog.suggestions(for: "këngë").isEmpty)
+    #expect(catalog.suggestions(for: "te").isEmpty)
+    #expect(catalog.suggestions(for: "Një keng!").first?.corrected == "Një këngë!")
+    #expect(catalog.suggestions(for: "toke + bardhë").first?.corrected == "tokë + bardhë")
+    let sentence = try await engine.run(["split", "Alba eci në shkollë"])
+    #expect(sentence.contextTokens?.map(\.word) == ["Alba", "eci", "në", "shkollë"])
+    #expect(sentence.contextTokens?[2].readings.contains("në+ADP+ACC") == true)
+    let compound = try await engine.run(["split", "faqezi"])
+    #expect(compound.compounds?.first?.expression == "faqe + zi")
+    let single = try await engine.run(["split", "këngë"])
+    #expect(single.readings?.contains("këngë+N+NOM+SG+NDEF") == true)
+}

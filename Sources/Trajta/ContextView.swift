@@ -3,6 +3,7 @@ import SwiftUI
 struct ContextView: View {
     let sq: Bool
     let engine: Engine
+    let catalog: WordCatalog
 
     @State private var sentence = "Më dhemb një vesh."
     @State private var request = "Më dhemb një vesh."
@@ -21,6 +22,9 @@ struct ContextView: View {
                     TextField(sq ? "Fjali në shqip" : "Albanian sentence", text: $sentence).onSubmit { submit(sentence) }
                     Button(sq ? "Analizo" : "Analyze") { submit(sentence) }.buttonStyle(.borderedProminent)
                 }.controlSize(.large)
+                SpellingSuggestions(sq: sq, catalog: catalog, input: sentence) {
+                    submit($0)
+                }
                 HStack {
                     ForEach(["Më dhemb një vesh.", "Unë vesh një këmishë.", "Unë lexoj librat."], id: \.self) { sample in
                         Button(sample) { submit(sample) }

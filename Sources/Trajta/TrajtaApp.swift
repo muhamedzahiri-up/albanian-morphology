@@ -82,10 +82,10 @@ struct Workspace: View {
                 } else if let nouns = data.nouns, let adjectives = data.adjectives, let catalog {
                     switch pane {
                     case .analyze:
-                        Analyzer(sq: sq, engine: engine, nouns: nouns, input: $input,
+                        Analyzer(sq: sq, engine: engine, catalog: catalog, nouns: nouns, input: $input,
                                  generate: generate, formWord: formWord, browseWordClass: browseWordClass)
                     case .formation:
-                        WordFormation(sq: sq, engine: engine, input: $expression, analyze: analyze)
+                        WordFormation(sq: sq, engine: engine, catalog: catalog, input: $expression, analyze: analyze)
                     case .generate:
                         VStack(alignment: .leading, spacing: 0) {
                             CatalogSearch(sq: sq, catalog: catalog, open: showForms, analyze: analyze)
@@ -111,11 +111,11 @@ struct Workspace: View {
                     case .assistant:
                         MorphologyAssistant(sq: sq, engine: engine, initialWord: input)
                     case .context:
-                        ContextView(sq: sq, engine: engine)
+                        ContextView(sq: sq, engine: engine, catalog: catalog)
                     case .models:
-                        PredictionView(sq: sq, engine: engine)
+                        PredictionView(sq: sq, engine: engine, catalog: catalog)
                     case .trace:
-                        FSTExplorer(sq: sq, engine: engine, initialWord: input)
+                        FSTExplorer(sq: sq, engine: engine, catalog: catalog, initialWord: input)
                     case .evaluate:
                         if let report = data.metrics { Evaluation(sq: sq, report: report) }
                     case .lexicon:

@@ -2,6 +2,7 @@
 import json
 import sys
 from dataclasses import asdict
+from unicodedata import normalize
 from . import adjectives, compounds, verbs, word_classes
 from .grammar import Grammar, clean, realize
 from .guess import lookup
@@ -57,6 +58,18 @@ def query(args):
     if len(rest) != 1:
         raise ValueError("Expected one word or linked adjective")
     text = rest[0]
+    if action == "split":
+        # The word-formation field also accepts running text. Preserve the
+        # existing decompose operation for callers expecting a single compound.
+        word = normalize("NFC", text.strip())
+        if "+" in word:
+            return query(["compose", word])
+        if not word.isalpha():
+            return query(["context", word])
+        result = query(["decompose", word])
+        if result["compounds"]:
+            return result
+        return query(["analyze", word])
     if action == "context":
         from .context import ContextAnalyzer
         return {"context_tokens": ContextAnalyzer().sentence(text),

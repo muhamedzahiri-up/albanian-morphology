@@ -48,6 +48,19 @@ def components():
     return nouns, {"N": nouns, "ADJ": adjectives}
 
 
+def spelling_key(word):
+    return word.replace("ë", "e").replace("ç", "c")
+
+
+def restore_spelling(word, vocabulary):
+    """Accept a missing diacritic only when the intended entry is unambiguous."""
+    if word in vocabulary:
+        return word
+    key = spelling_key(word)
+    alternatives = [item for item in vocabulary if spelling_key(item) == key]
+    return alternatives[0] if len(alternatives) == 1 else word
+
+
 @cache
 def transducer():
     # On the lexical side, delimit the two components with POS markers.
@@ -84,6 +97,9 @@ def compose(left, right):
     right = clean(parts[1] if linked else right)
     if len(left) + len(right) > 64:
         raise ValueError("A compound can have up to 64 letters")
+    nouns, allowed = components()
+    left = restore_spelling(left, nouns)
+    right = restore_spelling(right, allowed["ADJ"] if linked else nouns | allowed["ADJ"])
     results = []
     for category in (("ADJ",) if linked else ("ADJ", "N")):
         tag = f"{left}+N+{right}+{category}"
@@ -96,4 +112,10 @@ def decompose(text, *, known_only=False):
     word = clean(text)
     if known_only and word not in inventory()[1]:
         return []
-    return _classify(word, transducer().analyze(word), known_only=known_only)
+    matches = _classify(word, transducer().analyze(word), known_only=known_only)
+    if matches or known_only:
+        return matches
+    restored = restore_spelling(word, inventory()[1])
+    if restored == word:
+        return []
+    return _classify(restored, transducer().analyze(restored), known_only=True)

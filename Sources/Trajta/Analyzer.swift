@@ -3,6 +3,7 @@ import SwiftUI
 struct Analyzer: View {
     let sq: Bool
     let engine: Engine
+    let catalog: WordCatalog
     let nouns: [Noun]
     @Binding var input: String
     let generate: (String, Category) -> Void
@@ -29,6 +30,10 @@ struct Analyzer: View {
                     Button(sq ? "Analizo" : "Analyze", action: submit)
                         .buttonStyle(.borderedProminent).disabled(input.isEmpty)
                 }.controlSize(.extraLarge)
+                SpellingSuggestions(sq: sq, catalog: catalog, input: input) {
+                    input = $0
+                    submit()
+                }
                 HStack {
                     Text(sq ? "Provo" : "Try").foregroundStyle(.secondary)
                     ForEach(["librat", "e bukur", "vesh", "të", "dje", "sepse"], id: \.self) { word in

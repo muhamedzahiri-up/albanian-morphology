@@ -82,3 +82,54 @@ struct WordCatalog: Sendable {
         return result + other
     }
 }
+
+struct SpellingSuggestion: Hashable {
+    let word: String
+    let corrected: String
+}
+
+extension WordCatalog {
+    // Look for Albanian diacritics and the frequently omitted final ë.
+    // Preserve an exact spelling, even when the folded key is ambiguous.
+    func corrections(for input: String, lemmasOnly: Bool = false) -> [String] {
+        let word = Self.normalize(input)
+        guard !word.isEmpty, word.count <= 64 else { return [] }
+        let key = Self.fold(word)
+        let ids = bySpelling[key] ?? []
+        func spellings(_ indices: [Int], matching target: String) -> [String] {
+            let lemmas = Set(indices.map { entries[$0].id.lemma }.filter { Self.fold($0) == target })
+            if lemmasOnly { return lemmas.sorted() }
+            let variants = Set(indices.flatMap { entries[$0].forms }.filter { Self.fold($0) == target })
+            return lemmas.sorted() + variants.subtracting(lemmas).sorted()
+        }
+        let options = spellings(ids, matching: key)
+        if options.contains(word) { return [] }
+        if !options.isEmpty || word.count < 3 { return options }
+        let extended = key + "e"
+        return spellings(bySpelling[extended] ?? [], matching: extended).filter { $0.hasSuffix("ë") }
+    }
+
+    func suggestions(for input: String) -> [SpellingSuggestion] {
+        guard input.count <= 1024 else { return [] }
+        let normalized = Self.normalize(input)
+        if normalized.contains(" ") && !normalized.contains("+") {
+            let full = matches(normalized, exactOnly: true)
+            if full.contains(where: { $0.forms.contains(normalized) }) { return [] }
+        }
+        // Replace just the affected token, preserving spaces, punctuation and the other component.
+        let tokens = input.split(whereSeparator: { !$0.isLetter })
+        for token in tokens.reversed() {
+            let choices = corrections(for: String(token), lemmasOnly: input.contains("+"))
+            if !choices.isEmpty {
+                return choices.map { choice in
+                    let replacement = token.first?.isUppercase == true
+                        ? choice.prefix(1).uppercased() + choice.dropFirst() : choice
+                    var corrected = input
+                    corrected.replaceSubrange(token.startIndex..<token.endIndex, with: replacement)
+                    return SpellingSuggestion(word: replacement, corrected: corrected)
+                }
+            }
+        }
+        return []
+    }
+}

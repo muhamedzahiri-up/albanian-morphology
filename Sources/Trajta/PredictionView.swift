@@ -4,6 +4,7 @@ import SwiftUI
 struct PredictionView: View {
     let sq: Bool
     let engine: Engine
+    let catalog: WordCatalog
 
     @State private var word = "pohimet"
     @State private var request = "pohimet"
@@ -34,6 +35,10 @@ struct PredictionView: View {
                     Button(sq ? "Krahaso" : "Compare", action: submit).buttonStyle(.borderedProminent)
                         .disabled(word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }.controlSize(.large)
+                SpellingSuggestions(sq: sq, catalog: catalog, input: word) {
+                    word = $0
+                    submit()
+                }
                 if loading {
                     ProgressView()
                 } else if predictionFailed {

@@ -8,6 +8,7 @@ func compoundRule(_ item: Compound, _ sq: Bool) -> String {
 struct WordFormation: View {
     let sq: Bool
     let engine: Engine
+    let catalog: WordCatalog
     @Binding var input: String
     let analyze: (String) -> Void
 
@@ -23,8 +24,8 @@ struct WordFormation: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 21) {
                 Heading(title: sq ? "Fjalëformimi" : "Word formation",
-                        note: sq ? "Bashko dy fjalë me + ose shkruaj një fjalë të përbërë për ta ndarë."
-                                 : "Join two words with + or enter a compound to split it.")
+                        note: sq ? "Bashko dy fjalë me +, ndaj një fjalë të përbërë ose shkruaj një fjali për ta ndarë në fjalë."
+                                 : "Join two words with +, split a compound or separate a sentence into words.")
                 HStack {
                     TextField(sq ? "faqe + zi ose faqezi" : "faqe + zi or faqezi", text: $input)
                         .font(.title2).onSubmit { submit(input) }
@@ -32,9 +33,12 @@ struct WordFormation: View {
                         submit(input)
                     }.buttonStyle(.borderedProminent).disabled(trimmed.isEmpty)
                 }.controlSize(.extraLarge)
+                SpellingSuggestions(sq: sq, catalog: catalog, input: input) {
+                    submit($0)
+                }
                 HStack {
                     Text(sq ? "Provo" : "Try").foregroundStyle(.secondary)
-                    ForEach(["faqe + zi", "hekurudhë", "zemër + mirë", "kryeqytet", "robot + zemër"], id: \.self) { sample in
+                    ForEach(["faqe + zi", "hekurudhë", "Alba eci në shkollë", "robot + zemër"], id: \.self) { sample in
                         Button(sample) { submit(sample) }
                     }
                 }
@@ -45,10 +49,8 @@ struct WordFormation: View {
                 } else if busy {
                     ProgressView()
                 } else if let failure {
-                    Text(failure == .invalid
-                         ? (sq ? "Përdor një fjalë ose dy pjesë të ndara me +, deri në 64 shkronja gjithsej."
-                               : "Enter a word or two parts separated by +, up to 64 letters in total.")
-                         : (sq ? "Motori nuk u përgjigj. Provo përsëri." : "The engine did not respond. Try again."))
+                    Text(failure == .invalid ? inputHelp :
+                            (sq ? "Motori nuk u përgjigj. Provo përsëri." : "The engine did not respond. Try again."))
                 } else if let reply {
                     results(reply)
                 }
@@ -61,8 +63,7 @@ struct WordFormation: View {
             failure = nil
             reply = nil
             do {
-                let action = request.contains("+") ? "compose" : "decompose"
-                let response = try await engine.run([action, request])
+                let response = try await engine.run(["split", request])
                 guard !Task.isCancelled else { return }
                 reply = response
             } catch {
@@ -73,13 +74,35 @@ struct WordFormation: View {
         }
     }
 
+    private var inputHelp: String {
+        if composing {
+            return sq ? "Shkruaj dy fjalë me + në mes, deri në 64 shkronja gjithsej."
+                      : "Join two words with +, up to 64 letters total."
+        }
+        return sq ? "Shkruaj një fjalë deri në 64 shkronja ose një fjali deri në 80 fjalë e shenja pikësimi."
+                  : "Enter a word of up to 64 letters or a sentence of up to 80 tokens."
+    }
+
     private func submit(_ text: String) {
         input = text
         request = text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     @ViewBuilder private func results(_ response: Reply) -> some View {
-        if let matches = response.compounds, let first = matches.first {
+        if let tokens = response.contextTokens {
+            SentenceBreakdown(sq: sq, tokens: tokens, analyze: analyze)
+        } else if let rows = response.readings {
+            Text(sq ? "Nuk u gjet ndarje në dy pjesë për “\(request)”." : "No two-part split found for “\(request)”.")
+            if !rows.isEmpty {
+                Text(response.source == "guess" ? (sq ? "Hamendësime" : "Guesses") : (sq ? "Analiza" : "Analysis"))
+                    .font(.headline)
+                ForEach(rows, id: \.self) { reading in
+                    Text(reading.split(separator: "+").map { term(String($0), sq) }.joined(separator: " · "))
+                        .textSelection(.enabled)
+                }
+            }
+            Button(sq ? "Hap në analizues" : "Open in analyzer") { analyze(request) }
+        } else if let matches = response.compounds, let first = matches.first {
             let proposed = first.evidence == .rule
             HStack {
                 Text(first.word).font(.system(size: 32, weight: .semibold, design: .serif))

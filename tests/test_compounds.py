@@ -64,3 +64,13 @@ def test_analyzer_prefers_known_compounds_and_keeps_other_readings():
     assert result["compounds"][0]["category"] == "ADJ"
     assert "hekurudhë+N+NOM+SG+NDEF" in query(["analyze", "hekurudhë"])["readings"]
     assert query(["analyze", "gropat"])["source"] == "guess"
+
+
+def test_keyboard_without_diacritics_preserves_exact_entries_and_ambiguity():
+    from morphology.compounds import restore_spelling
+
+    assert compose("toke", "bardhe") == compose("tokë", "bardhë")
+    assert compose("toke", "bardhe")[0].word == "tokëbardhë"
+    assert decompose("zemermire") == decompose("zemërmirë")
+    assert restore_spelling("te", {"te", "të"}) == "te"
+    assert restore_spelling("ce", {"çe", "cë"}) == "ce"

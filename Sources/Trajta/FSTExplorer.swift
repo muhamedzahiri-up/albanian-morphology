@@ -3,6 +3,7 @@ import SwiftUI
 struct FSTExplorer: View {
     let sq: Bool
     let engine: Engine
+    let catalog: WordCatalog
     let initialWord: String
 
     @State private var word = ""
@@ -27,6 +28,10 @@ struct FSTExplorer: View {
                     Button("gra") { word = "gra"; submit() }
                 }.controlSize(.large)
 
+                SpellingSuggestions(sq: sq, catalog: catalog, input: word) {
+                    word = $0
+                    submit()
+                }
                 if loading {
                     ProgressView()
                 } else if failed {
