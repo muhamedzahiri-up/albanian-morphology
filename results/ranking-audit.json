@@ -1,0 +1,15 @@
+{
+  "lemmas": 32,
+  "forms": 255,
+  "both": 146,
+  "neither": 59,
+  "rules_only": 24,
+  "neural_only": 26,
+  "change_pp": 0.7843137254901961,
+  "seed": 2026,
+  "draws": 10000,
+  "percentile_95_pp": [
+    -9.05511811023622,
+    9.803921568627453
+  ]
+}
