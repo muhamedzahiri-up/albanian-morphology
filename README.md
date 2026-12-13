@@ -6,10 +6,6 @@ Generate its paradigm, select a form to analyze it again, or follow both paths
 through the transducer. The analyzer keeps alternative readings. Sentence
 analysis can indicate a preference among them.
 
-[Paper (PDF)](deliverables/Paper.pdf) · [Apple Pages](deliverables/Paper.pages) ·
-[Word](deliverables/Paper.docx) · [Albanian slides](deliverables/Trajta.pptx) ·
-[Legacy DOC](deliverables/Paper.doc) · [Legacy PPT](deliverables/Trajta.ppt)
-
 | Course information | Details |
 | --- | --- |
 | Student | Muhamed Zahiri · muhamed.zahiri@student.uni-pr.edu |
